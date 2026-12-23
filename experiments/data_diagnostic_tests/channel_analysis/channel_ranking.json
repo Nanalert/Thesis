@@ -1,0 +1,86 @@
+[
+  {
+    "channel": "channel_03",
+    "accuracy_mean": 0.7045454545454546,
+    "precision_mean": 0.7345238095238095,
+    "recall_mean": 0.8571428571428572,
+    "f1_mean": 0.7862394957983193
+  },
+  {
+    "channel": "channel_08",
+    "accuracy_mean": 0.6590909090909091,
+    "precision_mean": 0.6598484848484848,
+    "recall_mean": 0.9642857142857143,
+    "f1_mean": 0.7822712418300654
+  },
+  {
+    "channel": "channel_07",
+    "accuracy_mean": 0.6363636363636364,
+    "precision_mean": 0.6363636363636364,
+    "recall_mean": 1.0,
+    "f1_mean": 0.7777777777777778
+  },
+  {
+    "channel": "channel_10",
+    "accuracy_mean": 0.6590909090909091,
+    "precision_mean": 0.6688762626262627,
+    "recall_mean": 0.9285714285714286,
+    "f1_mean": 0.7743055555555556
+  },
+  {
+    "channel": "channel_02",
+    "accuracy_mean": 0.6818181818181819,
+    "precision_mean": 0.7166666666666667,
+    "recall_mean": 0.8571428571428572,
+    "f1_mean": 0.7731900452488687
+  },
+  {
+    "channel": "channel_11",
+    "accuracy_mean": 0.6363636363636364,
+    "precision_mean": 0.6507575757575758,
+    "recall_mean": 0.9285714285714286,
+    "f1_mean": 0.764297385620915
+  },
+  {
+    "channel": "channel_04",
+    "accuracy_mean": 0.6363636363636364,
+    "precision_mean": 0.6570075757575757,
+    "recall_mean": 0.8928571428571429,
+    "f1_mean": 0.7544934640522876
+  },
+  {
+    "channel": "channel_12",
+    "accuracy_mean": 0.6136363636363636,
+    "precision_mean": 0.6530032467532467,
+    "recall_mean": 0.8571428571428572,
+    "f1_mean": 0.7341269841269841
+  },
+  {
+    "channel": "channel_01",
+    "accuracy_mean": 0.5909090909090908,
+    "precision_mean": 0.6244318181818181,
+    "recall_mean": 0.8928571428571429,
+    "f1_mean": 0.7320261437908497
+  },
+  {
+    "channel": "channel_05",
+    "accuracy_mean": 0.5909090909090908,
+    "precision_mean": 0.6313131313131313,
+    "recall_mean": 0.8571428571428571,
+    "f1_mean": 0.7256944444444444
+  },
+  {
+    "channel": "channel_09",
+    "accuracy_mean": 0.5909090909090908,
+    "precision_mean": 0.6320075757575757,
+    "recall_mean": 0.8571428571428572,
+    "f1_mean": 0.7250816993464052
+  },
+  {
+    "channel": "channel_06",
+    "accuracy_mean": 0.5909090909090908,
+    "precision_mean": 0.6486742424242424,
+    "recall_mean": 0.7857142857142858,
+    "f1_mean": 0.7024572649572649
+  }
+]

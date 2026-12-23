@@ -1,0 +1,9 @@
+Data Quality Check
+Files checked: 128
+Row range: 4620 to 7812
+Top possible outliers:
+- 25.07.30-13.csv: score=10.160
+- 25.07.19-8.csv: score=8.912
+- 25.07.10-2.csv: score=8.597
+- 25.07.19-16.csv: score=8.507
+- 25.07.19-9.csv: score=8.146

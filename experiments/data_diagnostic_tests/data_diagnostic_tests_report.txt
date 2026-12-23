@@ -1,0 +1,8 @@
+Handling 2 Report
+
+Data quality: checked 128 files, row range 4620 to 7812.
+Top possible outlier: 25.07.30-13.csv
+Split check: all folds use 22 train / 11 val / 11 test with class balance 14/7/7.
+Split check: test-to-train min distance range = 0.094 to 0.136.
+Best single channel: channel_03 with f1=0.7862.
+These handling_2 methods were checked one by one, not mixed.

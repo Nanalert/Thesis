@@ -14,3 +14,12 @@ mlflow.db*
 .env.*
 *.pem
 *.key
+/split/cv/
+/old_test/
+/handling_1/
+/handling_2/
+/super_test/
+/test/
+*.pt
+*.pth
+*.ckpt

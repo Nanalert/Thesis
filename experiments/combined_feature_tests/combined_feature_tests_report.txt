@@ -1,0 +1,31 @@
+Super Test Report
+
+- Tried frequency features on all channels.
+- Tried frequency features with validation threshold tuning.
+- Tried frequency features on top 4 channels: 3, 8, 7, 10.
+- Tried frequency features on top 6 channels: 3, 8, 7, 10, 2, 11.
+- Tried hybrid features on top 6 channels.
+- Tried dropping one possible outlier: 25.07.30-13.csv.
+- No changes were made outside super_test.
+
+- Ranking by CV test F1:
+- freq_top6_drop_outlier_val_threshold: f1=0.9278, acc=0.8864
+- hybrid_top6_val_threshold: f1=0.9252, acc=0.8864
+- freq_top4_fixed_threshold: f1=0.9200, acc=0.8864
+- freq_all_fixed_threshold: f1=0.9060, acc=0.8636
+- freq_all_val_threshold: f1=0.8940, acc=0.8409
+- freq_top6_val_threshold: f1=0.8837, acc=0.8182
+
+- Best result: freq_top6_drop_outlier_val_threshold
+- Best setup used frequency features, top 6 channels, val-threshold tuning, and dropped 25.07.30-13.csv.
+
+Top-4 rerun update
+
+- These reruns keep the same experiment families and change the selected channels from top 6 to top 4 only.
+- Top 4 channels used: 3, 8, 7, 10.
+- New rerun ranking by CV test F1:
+- hybrid_top4_val_threshold_rerun: f1=0.9367, acc=0.9091
+- freq_top4_val_threshold_rerun: f1=0.9252, acc=0.8864
+- freq_top4_drop_outlier_val_threshold_rerun: f1=0.8925, acc=0.8409
+- In this rerun group, hybrid_top4_val_threshold_rerun was the strongest observed result.
+- Compared with the old top-6 combined-feature experiments, top 4 did not win in every case, but it did improve the hybrid branch.

@@ -1,0 +1,9 @@
+Handling 1 Report
+
+Ranking by CV test F1:
+1. frequency_features: f1=0.9252, acc=0.8864, prec=0.9091, recall=0.9643
+2. hybrid_features: f1=0.8643, acc=0.8182, prec=0.9091, recall=0.8571
+3. enhanced_time_features: f1=0.8593, acc=0.8182, prec=0.8661, recall=0.8571
+
+Best: frequency_features
+These runs used feature changes only, one method at a time.

@@ -1,0 +1,12 @@
+Augmentation Test Report
+
+Ranking by CV test F1:
+1. mixup_features: f1=0.7778, acc=0.6364, prec=0.6364, recall=1.0000
+2. time_shift: f1=0.7598, acc=0.6136, prec=0.6273, recall=0.9643
+3. gaussian_noise: f1=0.7598, acc=0.6136, prec=0.6273, recall=0.9643
+4. channel_masking: f1=0.7486, acc=0.6364, prec=0.6598, recall=0.8929
+5. time_stretch: f1=0.7372, acc=0.6136, prec=0.6439, recall=0.8929
+6. amplitude_scaling: f1=0.7253, acc=0.6364, prec=0.6932, recall=0.8214
+
+Best: mixup_features
+All runs used one augmentation at a time. Val/test were not augmented.

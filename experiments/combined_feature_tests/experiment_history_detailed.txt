@@ -1,0 +1,402 @@
+What Have Been Tested So Far
+
+1. Main goal
+- The goal is to classify each file into 2 classes:
+  - class 1 = mine simulator present
+  - class 0 = no mine simulator
+- One CSV file is treated as one sample.
+- Each file has 12 channels.
+- We use 4-fold cross validation for evaluation.
+- Final comparison is based mainly on CV test F1.
+
+2. Base pipeline before extra testing
+- First, a clean baseline pipeline was built.
+- Labeled files were used for cross validation.
+- Unlabeled files were used earlier for pretraining, but later many tests were done directly on labeled CV.
+- The baseline fine-tuning setup used:
+  - file-level input
+  - simple extracted features from each whole file
+  - normalization
+  - cross validation
+
+2.1 How the data is handled
+- One CSV file is treated as one sample.
+- Each file has 12 channels.
+- The raw signal values are read from the CSV using `;` as the separator.
+- Missing values are filled using the median of that channel if needed.
+- For most model tests, the full file is converted into one feature vector.
+- This means the model does not read row by row directly during classification.
+- Instead, it learns from file-level summary features.
+
+What happens step by step
+- Read one CSV file.
+- Keep the 12-channel signal matrix.
+- Optionally center the signal by subtracting channel mean.
+- Extract features from the whole file.
+- Normalize the features using train-fold statistics only.
+- Train the model on those normalized features.
+- Evaluate on validation and test using the same scaler from train.
+
+How labels are handled
+- Label is at file level, not row level.
+- One file has one label:
+  - 1 = mine simulator present
+  - 0 = no mine simulator
+- Cross validation is done at file level.
+- So train, val, and test are split by file, not by rows inside a file.
+
+How normalization is handled
+- Features are normalized after extraction.
+- The main method used in these later tests is z-score normalization.
+- The scaler is fit on train fold only.
+- The same scaler is then applied to val and test.
+- This avoids data leakage.
+
+How cross validation is handled
+- 4-fold cross validation is used.
+- Each fold has:
+  - 22 train files
+  - 11 val files
+  - 11 test files
+- This setup is repeated for every method so comparisons stay fair.
+
+How augmentation was handled when tested
+- Augmentation was applied to train only.
+- Validation and test were kept clean.
+- Only one augmentation was tested at a time.
+
+How feature handling changed later
+- At first, simple time-domain summary features were used.
+- Later, richer time features were tested.
+- Then frequency-domain features were tested.
+- Then hybrid time + frequency features were tested.
+- Then channel selection and outlier removal were added in later experiments.
+
+3. Baseline model behavior
+- A no-augmentation baseline was trained and kept as the main reference.
+- This baseline showed that the model can learn, but some folds were noisy.
+- The learning curves were not always smooth because the dataset is small.
+- This is normal for small data.
+
+4. Augmentation testing
+Folder used
+- /home/pannatat/_thesis/test
+
+Why this was tested
+- Because the labeled dataset is small.
+- We wanted to see if train-only augmentation can improve generalization.
+
+Rules used for augmentation tests
+- Only one augmentation method was tested at a time.
+- No augmentations were mixed.
+- Validation and test data were kept clean.
+- Results were saved under separate folders.
+
+Methods tested
+- amplitude scaling
+- time shift
+- gaussian noise
+- channel masking
+- time stretch
+- mixup on features
+
+What each method means
+- amplitude scaling:
+  - makes signal a little stronger or weaker
+- time shift:
+  - shifts the signal a little left or right
+- gaussian noise:
+  - adds a small amount of random noise
+- channel masking:
+  - hides one channel during training
+- time stretch:
+  - makes the signal slightly faster or slower
+- mixup_features:
+  - mixes feature vectors from 2 train samples
+
+Augmentation results
+- mixup_features: f1 = 0.7778
+- time_shift: f1 = 0.7598
+- gaussian_noise: f1 = 0.7598
+- channel_masking: f1 = 0.7486
+- time_stretch: f1 = 0.7372
+- amplitude_scaling: f1 = 0.7253
+
+Conclusion from augmentation tests
+- None of the tested augmentations clearly beat the no-augmentation reference in a convincing way.
+- Because of that, augmentation was not treated as the main improvement path.
+- The main lesson was:
+  - for this dataset, feature handling looks more important than augmentation.
+
+5. Data handling testing: handling_1
+Folder used
+- /home/pannatat/_thesis/handling_1
+
+Why this was tested
+- The original features were very simple.
+- We wanted to see if better feature engineering gives better results than augmentation.
+
+Important note
+- These tests were trained from scratch with supervised CV.
+- Reason: when the feature space changes, the old pretrained encoder is no longer compatible.
+
+Methods tested in handling_1
+- enhanced_time_features
+- frequency_features
+- hybrid_features
+
+What each method means
+- enhanced_time_features:
+  - richer time-domain statistics than the original simple feature set
+  - includes more summary information from the waveform shape
+- frequency_features:
+  - uses FFT-based frequency information
+  - focuses on spectral behavior instead of only raw time statistics
+- hybrid_features:
+  - combines time-domain and frequency-domain features together
+
+handling_1 results
+- frequency_features: f1 = 0.9252
+- hybrid_features: f1 = 0.8643
+- enhanced_time_features: f1 = 0.8593
+
+Conclusion from handling_1
+- This was a major improvement.
+- Frequency-domain features gave the strongest result.
+- This strongly suggested that the data contains useful class information in spectral patterns.
+- This result was much stronger than the augmentation runs.
+
+6. Data handling testing: handling_2
+Folder used
+- /home/pannatat/_thesis/handling_2
+
+Why this was tested
+- Not every useful improvement is a model change.
+- Some improvements come from understanding the data better.
+
+handling_2 methods tested
+- data_quality_check
+- split_check
+- channel_analysis
+
+6.1 data_quality_check
+What it did
+- Checked all 128 files.
+- Looked for possible outliers.
+- Compared file length and signal summary values.
+
+Result
+- File row range was 4620 to 7812.
+- One possible outlier found early in the list was:
+  - 25.07.30-13.csv
+
+Why this matters
+- A bad or unusual file can hurt a small dataset more than a big dataset.
+- This gave one candidate file to test for removal later.
+
+6.2 split_check
+What it did
+- Checked whether each fold is balanced.
+- Checked train/val/test counts.
+- Checked rough similarity from test to train using feature distance.
+
+Result
+- All folds were balanced:
+  - 22 train
+  - 11 val
+  - 11 test
+- Class balance per fold was also stable:
+  - 14 positives in train
+  - 7 positives in val
+  - 7 positives in test
+
+Why this matters
+- This means the split structure is fair enough.
+- So poor results are less likely to come from a broken split.
+
+6.3 channel_analysis
+What it did
+- Trained small models using one channel at a time.
+- This was done to estimate which single channels are most informative.
+
+Best channels found
+- channel_03: f1 = 0.7862
+- channel_08: f1 = 0.7823
+- channel_07: f1 = 0.7778
+- channel_10: f1 = 0.7743
+- channel_02: f1 = 0.7732
+- channel_11: f1 = 0.7643
+
+Why this matters
+- It shows that not all channels are equally useful.
+- This created a ranked list of channels that can be used in later experiments.
+
+Conclusion from handling_2
+- The split looked okay.
+- One possible outlier was identified.
+- A ranked list of useful channels was found.
+- These results were then used in the final combined experiments.
+
+7. Final combination testing: super_test
+Folder used
+- /home/pannatat/_thesis/super_test
+
+Why this was tested
+- After learning that frequency features were strong,
+- and after finding useful channels,
+- and after finding one possible outlier,
+- the next step was to combine the strongest ideas in a controlled way.
+
+Important rules used in super_test
+- All work was isolated inside super_test.
+- Files outside super_test were not changed.
+- Strong combinations were tested one by one.
+- Everything was tracked in saved configs and reports.
+
+Methods tested in super_test
+- freq_all_fixed_threshold
+- freq_all_val_threshold
+- freq_top4_fixed_threshold
+- freq_top6_val_threshold
+- hybrid_top6_val_threshold
+- freq_top6_drop_outlier_val_threshold
+
+What each super_test method means
+- freq_all_fixed_threshold:
+  - frequency features
+  - all channels
+  - fixed threshold
+- freq_all_val_threshold:
+  - frequency features
+  - all channels
+  - threshold tuned from validation data
+- freq_top4_fixed_threshold:
+  - frequency features
+  - top 4 channels only: 3, 8, 7, 10
+  - fixed threshold
+- freq_top6_val_threshold:
+  - frequency features
+  - top 6 channels only: 3, 8, 7, 10, 2, 11
+  - threshold tuned from validation data
+- hybrid_top6_val_threshold:
+  - hybrid time + frequency features
+  - top 6 channels only
+  - threshold tuned from validation data
+- freq_top6_drop_outlier_val_threshold:
+  - frequency features
+  - top 6 channels only
+  - threshold tuned from validation data
+  - dropped one possible outlier file: 25.07.30-13.csv
+
+super_test results
+- freq_top6_drop_outlier_val_threshold: f1 = 0.9278, acc = 0.8864
+- hybrid_top6_val_threshold: f1 = 0.9252, acc = 0.8864
+- freq_top4_fixed_threshold: f1 = 0.9200, acc = 0.8864
+- freq_all_fixed_threshold: f1 = 0.9060, acc = 0.8636
+- freq_all_val_threshold: f1 = 0.8940, acc = 0.8409
+- freq_top6_val_threshold: f1 = 0.8837, acc = 0.8182
+
+Best overall result
+- The best result so far is:
+  - freq_top6_drop_outlier_val_threshold
+  - F1 = 0.9278
+  - Accuracy = 0.8864
+
+What that best setup used
+- frequency-domain features
+- top 6 channels only:
+  - 3, 8, 7, 10, 2, 11
+- threshold tuning from validation data
+- removal of one possible outlier file:
+  - 25.07.30-13.csv
+
+8. Main lesson from all testing
+- Augmentation was not the main win.
+- Better feature handling was the main win.
+- Frequency information helped a lot.
+- Channel selection helped.
+- Removing one possible outlier helped a little more.
+- The best current direction is data/feature handling, not augmentation.
+
+9. Simple summary
+What worked best
+- frequency features
+- selected channels
+- one possible outlier removed
+- validation-based threshold selection
+
+What did not help most
+- simple augmentation methods did not clearly improve the baseline enough
+
+Current best tested setup
+- frequency features
+- channels 3, 8, 7, 10, 2, 11
+- remove 25.07.30-13.csv
+- tune threshold on validation set
+
+10. Where to find the results
+- augmentation tests:
+  - /home/pannatat/_thesis/test
+- feature handling tests:
+  - /home/pannatat/_thesis/handling_1
+- broader data handling checks:
+  - /home/pannatat/_thesis/handling_2
+- final best-effort combined tests:
+  - /home/pannatat/_thesis/super_test
+
+
+11. Extra classical model comparison inside ultra_test
+
+After the first ultra_test search, the best model was:
+- pairwise_rich_top6_drop1_mlp
+- F1 = 0.9284
+- Accuracy = 0.9091
+
+Then 7 more classical models were tested on the same strongest feature pipeline so the comparison stayed fair.
+
+Models tested:
+- Gaussian Naive Bayes
+- K-Nearest Neighbours (KNN)
+- Decision Tree
+- Bagging Decision Tree
+- Boosted Decision Tree
+- Random Forest
+- Voting Classifier
+
+What was kept the same:
+- raw data
+- drop 25.07.30-13.csv
+- top 6 channels: 3, 8, 7, 10, 2, 11
+- rich frequency features
+- pairwise channel correlation features
+- z-score normalization
+- 4-fold cross validation
+- validation threshold tuning
+
+Reason for this test:
+- check whether a classical model can use the strong feature space better than MLP
+- make the thesis comparison section stronger
+
+Main result:
+- boosted tree became the best overall model
+- random forest was also strong
+- MLP stayed very close to the best
+
+Best result after this step:
+- pairwise_rich_top6_drop1_boosted_tree
+- F1 = 0.9310
+- Accuracy = 0.9091
+
+Top results after the new model test:
+- pairwise_rich_top6_drop1_boosted_tree: f1 = 0.9310, acc = 0.9091
+- pairwise_rich_top6_drop1_mlp: f1 = 0.9284, acc = 0.9091
+- pairwise_rich_top6_drop1_random_forest: f1 = 0.9188, acc = 0.8864
+
+Current final best model in the project:
+- pairwise_rich_top6_drop1_boosted_tree
+- raw data
+- remove 25.07.30-13.csv
+- top 6 channels
+- rich frequency features
+- pairwise channel correlation features
+- boosted decision tree classifier

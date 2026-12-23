@@ -1,0 +1,6 @@
+Split Check
+Per-fold counts and similarity:
+- fold_01: train=22 val=11 test=11 | pos(train/val/test)=14/7/7 | minDist test->train=0.094
+- fold_02: train=22 val=11 test=11 | pos(train/val/test)=14/7/7 | minDist test->train=0.112
+- fold_03: train=22 val=11 test=11 | pos(train/val/test)=14/7/7 | minDist test->train=0.129
+- fold_04: train=22 val=11 test=11 | pos(train/val/test)=14/7/7 | minDist test->train=0.136

@@ -1,0 +1,8 @@
+Channel Analysis
+Ranking by CV test F1:
+1. channel_03: f1=0.7862, acc=0.7045
+2. channel_08: f1=0.7823, acc=0.6591
+3. channel_07: f1=0.7778, acc=0.6364
+4. channel_10: f1=0.7743, acc=0.6591
+5. channel_02: f1=0.7732, acc=0.6818
+6. channel_11: f1=0.7643, acc=0.6364

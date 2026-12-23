@@ -41,6 +41,20 @@ The study uses 29 present and 15 absent recordings based on the source README. T
 
 Training is optional and is never started by CI. Run `python neural_net_test/scripts/run_grouped.py` for the four-fold study. Edit [classification.yaml](neural_net_test/classification.yaml) to set lengths, seeds and training parameters. Results, checkpoints and MLflow tracking stay local. Select settings on validation only; the fixed 0.5 threshold is primary. Exploratory intervals on new runs resample files within class and do not account for dependence between recordings.
 
+## Exploratory work
+
+These files show how the study developed. They are separate from the final four-fold workflow. Historical scores used earlier settings and, in some cases, earlier labels or test-based rankings. Do not compare them directly with the final scores above.
+
+| Work | Evidence |
+|---|---|
+| Data analysis | [Notebooks](data_analysis/analysis_notebooks/) and [data quality and sensor checks](experiments/data_diagnostic_tests/) |
+| Feature testing | [Scripts and saved report](experiments/feature_method_tests/) |
+| Augmentation testing | [Scripts and saved reports](experiments/augmentation_tests/) |
+| Combined feature testing | [Scripts and saved reports](experiments/combined_feature_tests/) |
+| Other neural-network tests | [Methods inventory and aggregate scores](experiments/neural_network/results/) |
+
+To run the data analysis notebooks, prepare the dataset as shown above, run `python scripts/build_metadata.py`, and install `jupyterlab seaborn`. The archived experiment scripts are available for inspection; their original split copies and checkpoints are not included. Running the final workflow does not launch them.
+
 ## Dataset credit
 
 **LLC SafeLine (2025).** *Detection of a LandMine in Chernozem Based of the Seismic Echo Signal of the Rayleigh Wave in the Transitional Frequency Range* (Version 1.0) [Dataset]. Zenodo. [doi:10.5281/zenodo.17484555](https://doi.org/10.5281/zenodo.17484555).
