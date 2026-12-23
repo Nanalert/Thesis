@@ -187,9 +187,10 @@ def evaluate_fold(folder, fold, choice, test):
     return rows
 
 
-def run_protocol(protocol, labels, check_only, tracker=None):
+def run_protocol(labels, check_only, tracker=None):
+    protocol = "file"
     root = STUDY / protocol
-    rotations = list(prepare_rotations(labels, protocol))
+    rotations = list(prepare_rotations(labels))
     settings = dict(label_source="readme", protocol=protocol, model="InceptionNet1D GELU",
                     views=KIND, lengths=list(LENGTHS), seeds=list(SEEDS), selection=SELECTION,
                     peak_rows=pipeline.PEAK_WINDOW_ROWS, peak_source="training top four",
@@ -240,19 +241,17 @@ def evaluate_protocol(root, rotations, choices):
     return results
 
 
-def main(check_only=False, protocol="both", track=True):
+def main(check_only=False, track=True):
     labels = readme_labels()
     print(f"README: {sum(labels.values())} present, {len(labels)-sum(labels.values())} absent")
     tracker = StudyTracker() if track and not check_only else None
-    for mode in (("date", "file") if protocol == "both" else (protocol,)):
-        run_protocol(mode, labels, check_only, tracker)
+    run_protocol(labels, check_only, tracker)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="Verify and save splits without training")
-    parser.add_argument("--protocol", choices=("both", "date", "file"), default="both")
     parser.add_argument("--labels", choices=("readme",), default="readme")
     parser.add_argument("--no-mlflow", action="store_true", help="Keep local files only")
     args = parser.parse_args()
-    main(args.check, args.protocol, not args.no_mlflow)
+    main(args.check, not args.no_mlflow)

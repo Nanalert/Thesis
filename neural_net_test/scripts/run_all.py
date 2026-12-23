@@ -11,7 +11,7 @@ HERE = Path(__file__).resolve().parent
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--labels", choices=("readme",), default="readme")
-    parser.add_argument("--check", action="store_true", help="Check both classification splits only")
+    parser.add_argument("--check", action="store_true", help="Check the four-fold classification split only")
     parser.add_argument("--no-mlflow", action="store_true", help="Disable tracking for classification")
     args = parser.parse_args()
     for script in [

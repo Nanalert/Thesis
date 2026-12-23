@@ -35,8 +35,8 @@ Use a new STUDY folder name for a fresh experiment.
 
 GitHub Actions runs syntax and CPU tests on pushes, pull requests and
 manual triggers once this project is committed and pushed to GitHub.
-Synthetic recordings exercise both splits and tracking without a dataset.
-Three additional checks run when local data and archived metadata exist.
+Synthetic recordings exercise the four-fold split and tracking without a dataset.
+Two additional checks run when local data and archived metadata exist.
 The tests never fit models or publish MLflow artifacts.
 
 Study settings and diagnostics
@@ -87,7 +87,6 @@ From the project root, check the data without training:
 
 To start classification training later:
   python3 neural_net_test/scripts/run_grouped.py
-Use --protocol date or --protocol file to run just one plan.
 run_all.py also runs separate historical tasks. It is not needed here.
 
 Labels and splits
@@ -95,14 +94,13 @@ Labels and splits
 The dataset README defines the simulator labels. There are 29 present and
 15 absent files. The archive had 25.08.26-14.csv as absent; its README entry
 ends with the simulator marker. Original files and historical scores are kept.
-New classification outputs: runs_v2/classification_readme/
+New classification outputs: runs_v2/classification_readme_review/file/
 
-date/ is the primary study: train on one date, validate on a second, test
-on the third. The three test groups have 10, 20 and 14 files.
-file/ is a comparison: read the original assignments from split/file_folds.csv and use README
-labels. Each rotation has 22 training, 11 validation and 11 test files.
-Dates can overlap in this comparison. Do not mix the two sets of results.
-Every file is tested once per seed in each plan.
+The four-fold study reads the original assignments from split/file_folds.csv.
+Each rotation has 22 training, 11 validation and 11 test files with no
+recording shared across those roles. Every file trains twice, validates once
+and is tested once per seed. Recording date does not determine the split.
+Dates may overlap, so the results do not measure performance on new dates.
 
 Input comparison
 ----------------
@@ -121,7 +119,7 @@ classification accuracy.
 Selection and evaluation
 ------------------------
 Use Inception with GELU for every candidate, seeds 42 and 101 to 105.
-The full comparison is 8 settings x 6 seeds x 7 folds = 336 fits.
+The full comparison is 8 settings x 6 seeds x 4 folds = 192 fits.
 Keep the checkpoint with the lowest validation loss for each fit.
 Within each fold, select the highest mean validation balanced accuracy
 at 0.5 across seeds. Break ties by lower mean validation loss, then name.

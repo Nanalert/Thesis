@@ -6,7 +6,7 @@ from unittest.mock import patch
 import numpy as np
 from neural_net_test.scripts import common_nn as nn
 from neural_net_test.scripts import run_grouped, signal_pipeline
-from neural_net_test.scripts.date_splits import date_rotations, file_rotations, label_sources
+from neural_net_test.scripts.date_splits import file_rotations, label_sources
 from neural_net_test.scripts.held_out_reports import reports, POLICIES
 from neural_net_test.scripts.project_paths import PROJECT, DATA, METADATA
 from neural_net_test.scripts.summarize_classification import aggregate, FIELDS
@@ -32,23 +32,6 @@ class WorkflowTests(unittest.TestCase):
             self.assertTrue(all(nn.CHANNEL_NAMES[j].startswith(f"Sensor {i} ") for j in axes))
 
     @requires_dataset
-    def test_date_holdout_and_coverage(self):
-        sources, _ = label_sources()
-        for labels in sources.values():
-            roles = {"train": [], "val": [], "test": []}
-            for _, split in date_rotations(labels):
-                dates = []
-                for role, (paths, y) in split.items():
-                    folders = {p.parent for p in paths}
-                    self.assertEqual(len(folders), 1)
-                    dates.extend(folders)
-                    self.assertEqual(set(y), {0, 1})
-                    roles[role].extend(p.stem for p in paths)
-                self.assertEqual(len(set(dates)), 3)
-            for names in roles.values():
-                self.assertCountEqual(names, list(labels))
-
-    @requires_dataset
     def test_readme_labels_and_four_fold(self):
         labels = label_sources()[0]["readme"]
         self.assertEqual((len(labels), sum(labels.values())), (44, 29))
@@ -65,12 +48,11 @@ class WorkflowTests(unittest.TestCase):
         self.assertCountEqual(tested, list(labels))
 
     @requires_dataset
-    def test_default_checks_both_protocols_with_readme(self):
+    def test_default_checks_four_folds_with_readme(self):
         labels = label_sources()[0]["readme"]
         with patch.object(run_grouped, "run_protocol") as run:
             run_grouped.main(check_only=True)
-            self.assertEqual([x.args for x in run.call_args_list],
-                             [(mode, labels, True, None) for mode in ("date", "file")])
+            run.assert_called_once_with(labels, True, None)
 
     def test_validation_only_selection(self):
         rows = [dict(seed=seed, setting=name, val_loss=loss, val_balanced_accuracy=bal,

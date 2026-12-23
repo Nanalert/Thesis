@@ -1,4 +1,4 @@
-"""Build the date-held-out and file-level rotations from the same labelled files."""
+"""Build four file-level rotations from the published fold manifest."""
 from __future__ import annotations
 
 import csv
@@ -69,24 +69,6 @@ def file_rotations(labels):
         yield fold, split
 
 
-def date_rotations(labels):
-    groups = defaultdict(list)
-    for name, path in recordings(labels).items():
-        groups[path.parent.name].append((path, labels[name]))
-
-    if len(groups) != 3 or len(labels) != 44:
-        raise ValueError("Expected 44 unique labelled files from three recording dates")
-    dates = sorted(groups)
-    for i, date in enumerate(dates):
-        split = {}
-        for role, key in zip(("test", "val", "train"), (date, dates[(i + 1) % 3], dates[(i + 2) % 3])):
-            paths, targets = zip(*sorted(groups[key]))
-            if set(targets) != {0, 1}:
-                raise ValueError(f"Expected both classes on {key}")
-            split[role] = list(paths), np.asarray(targets, dtype=np.float32)
-        yield i + 1, split
-
-
 def rank_training_axes(paths, labels):
     """Rank the 12 axes by a one-way ANOVA F statistic on full-file RMS.
 
@@ -104,8 +86,8 @@ def rank_training_axes(paths, labels):
             for i in np.argsort(-scores, kind="stable")]
 
 
-def prepare_rotations(labels, protocol="date"):
-    rotations = list({"date": date_rotations, "file": file_rotations}[protocol](labels))
+def prepare_rotations(labels):
+    rotations = list(file_rotations(labels))
     for fold, split in rotations:
         names = [p.stem for paths, _ in split.values() for p in paths]
         if sorted(names) != sorted(labels):

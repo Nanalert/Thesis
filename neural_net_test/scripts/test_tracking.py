@@ -59,8 +59,8 @@ class TrackingTests(unittest.TestCase):
         with patch.object(runner, "StudyTracker", side_effect=AssertionError), \
              patch.object(runner.pipeline, "train_model", side_effect=AssertionError):
             runner.main(check_only=True)
-        for protocol in ("date", "file"):
-            self.assertTrue((self.study / protocol / "splits.json").exists())
+        self.assertTrue((self.study / "file" / "splits.json").exists())
+        self.assertFalse((self.study / "date").exists())
         self.assertEqual(build_metadata.readme_labels()["25.08.26-14"], 1)
 
     def test_duplicate_recording_rejected(self):
@@ -88,9 +88,9 @@ class TrackingTests(unittest.TestCase):
              patch.object(runner, "load_best", return_value=None), \
              patch.object(runner.pipeline, "predict_probs", side_effect=lambda m, x, y: np.full(len(y), .4)):
             for _ in range(2):
-                runner.main(protocol="date")
+                runner.main()
         runs = client.search_runs([tracker.experiment])
-        self.assertEqual(len(runs), 7)  # 1 study, 3 folds x 2 candidates
+        self.assertEqual(len(runs), 9)  # 1 study, 4 folds x 2 candidates
         parent, = [r for r in runs if r.data.tags["stage"] == "study"]
         self.assertIn("test_fixed_pooled_f1_mean", parent.data.metrics)
         self.assertIn("test_tuned_pooled_f1_mean", parent.data.metrics)
