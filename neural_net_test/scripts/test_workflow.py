@@ -1,39 +1,32 @@
 """Read-only regression checks. No fitting and no training."""
-import json
 import unittest
 from unittest.mock import patch
 
 import numpy as np
 from neural_net_test.scripts import common_nn as nn
 from neural_net_test.scripts import run_grouped, signal_pipeline
-from neural_net_test.scripts.date_splits import file_rotations, label_sources
+from neural_net_test.scripts.file_splits import file_rotations
 from neural_net_test.scripts.held_out_reports import reports, POLICIES
-from neural_net_test.scripts.project_paths import PROJECT, DATA, METADATA
-from neural_net_test.scripts.summarize_classification import aggregate, FIELDS
+from neural_net_test.scripts.project_paths import DATA
+from scripts.build_metadata import README_PATH, readme_labels
+
 
 
 requires_dataset = unittest.skipUnless(
-    DATA.is_dir() and METADATA.exists(), "Local dataset not checked out"
+    DATA.is_dir() and README_PATH.is_file(), "Local dataset not checked out"
 )
 
 
 class WorkflowTests(unittest.TestCase):
-    def test_sensor_names_and_ranking(self):
-        path = PROJECT / "data_diagnostic_tests/channel_analysis/channel_ranking.json"
-        if path.exists():
-            ranks = [int(r["channel"].split("_")[1]) - 1 for r in json.loads(path.read_text())]
-            self.assertEqual(nn.RANKED_CHANNELS, ranks)
-        self.assertEqual(sorted(nn.RANKED_CHANNELS), list(range(12)))
-        self.assertEqual([nn.CHANNEL_NAMES[i] for i in nn.TOP4_CHANNELS], [
-            "Sensor 3 (far), Y2", "Sensor 2 (middle), Z",
-            "Sensor 2 (middle), Y2", "Sensor 1 (near), Y1",
-        ])
-        for i, axes in enumerate((nn.SENSOR_1, nn.SENSOR_2, nn.SENSOR_3), 1):
-            self.assertTrue(all(nn.CHANNEL_NAMES[j].startswith(f"Sensor {i} ") for j in axes))
+    def test_sensor_headers(self):
+        self.assertEqual(len(set(nn.CHANNEL_NAMES)), 12)
+        for i, sensor in enumerate((3, 2, 1)):
+            self.assertTrue(all(axis.startswith(f"Sensor {sensor} ")
+                                for axis in nn.CHANNEL_NAMES[4*i:4*i+4]))
 
     @requires_dataset
     def test_readme_labels_and_four_fold(self):
-        labels = label_sources()[0]["readme"]
+        labels = readme_labels()
         self.assertEqual((len(labels), sum(labels.values())), (44, 29))
         self.assertEqual(labels["25.08.26-14"], 1)
         tested = []
@@ -49,7 +42,7 @@ class WorkflowTests(unittest.TestCase):
 
     @requires_dataset
     def test_default_checks_four_folds_with_readme(self):
-        labels = label_sources()[0]["readme"]
+        labels = readme_labels()
         with patch.object(run_grouped, "run_protocol") as run:
             run_grouped.main(check_only=True)
             run.assert_called_once_with(labels, True, None)
@@ -98,15 +91,7 @@ class WorkflowTests(unittest.TestCase):
             np.testing.assert_allclose(scaled, signal_pipeline.apply_scaler(z+1, scaler))
 
     def test_unique_seeds(self):
-        self.assertCountEqual([s for _, s in nn.SEED_RUNS], [42, 101, 102, 103, 104, 105])
-
-    def test_repeated_seed_does_not_change_weight(self):
-        zero = dict.fromkeys(FIELDS, 0)
-        one = dict.fromkeys(FIELDS, 1)
-        records = [(1, 42, one)] * 5 + [(1, 101, zero), (2, 42, zero), (2, 101, zero)]
-        self.assertEqual(aggregate(records, [1, 2], [42, 101])["f1"], 0.25)
-        self.assertEqual(aggregate(records[:-1], [1, 2], [42, 101])["status"], "incomplete")
-        self.assertEqual(aggregate([], [1], [42])["status"], "not_saved")
+        self.assertCountEqual(run_grouped.SEEDS, [42, 101, 102, 103, 104, 105])
 
     def test_threshold_uses_validation_only(self):
         y = np.array([0, 1, 0, 1])
@@ -121,8 +106,8 @@ class WorkflowTests(unittest.TestCase):
     def test_peak_edges_and_normalization(self):
         for i in (0, 1999):
             x = np.zeros((2000, 12), dtype=np.float32)
-            x[i, nn.TOP4_CHANNELS] = 3
-            views = signal_pipeline.transform_signal(x, nn.TOP4_CHANNELS, "raw_derivative_energy")
+            x[i, [0, 1, 2, 3]] = 3
+            views = signal_pipeline.transform_signal(x, [0, 1, 2, 3], "raw_derivative_energy")
             self.assertEqual(views.shape, (12, 512))
             self.assertEqual(views[0].max(), 3)
             self.assertTrue((views[4:8, 0] == 0).all())

@@ -48,29 +48,29 @@ def _scores(counts):
                      tp / np.maximum(tp+fp, 1), recall, specificity), axis=-1)
 
 
-def bootstrap_intervals(rows, dates, draws):
-    """Resample dates as blocks, using the same draw for every seed."""
+def bootstrap_intervals(rows, labels, draws):
+    """Resample files within each label, sharing each draw across all seeds."""
     rng = np.random.default_rng(42)
-    groups = sorted(set(dates.values()))
-    if len(groups) < 2:
-        raise ValueError("Date-block bootstrap needs at least two dates")
-    counts = rng.multinomial(len(groups), [1/len(groups)]*len(groups), size=draws)
-    tables = defaultdict(lambda: np.zeros((len(groups), 4), dtype=int))
-    group_id = {name: i for i, name in enumerate(groups)}
+    names = sorted(labels)
+    file_index = {name: i for i, name in enumerate(names)}
+    counts = np.zeros((draws, len(names)), dtype=int)
+    for label in (0, 1):
+        ids = [file_index[name] for name in names if labels[name] == label]
+        counts[:, ids] = rng.multinomial(len(ids), [1/len(ids)]*len(ids), size=draws)
+    tables = defaultdict(lambda: np.zeros((len(names), 4), dtype=int))
     for row in rows:
         index = 2*row["label"] + row["prediction"]
-        tables[row["policy"], row["seed"]][group_id[dates[row["file"]]], index] += 1
+        tables[row["policy"], row["seed"]][file_index[row["file"]], index] += 1
     result = []
     for policy in sorted({p for p, _ in tables}):
         blocks = np.stack([table for (p, _), table in tables.items() if p == policy])
-        # Average metrics across seeds, not across repeated copies of the files.
         estimates = _scores(counts @ blocks).mean(axis=0)
         lower, upper = np.quantile(estimates, [.025, .975], axis=0)
         center = _scores(blocks.sum(axis=1)).mean(axis=0)
         for i, metric in enumerate(METRICS):
             result.append(dict(policy=policy, metric=metric, estimate=float(center[i]),
                                lower_95=float(lower[i]), upper_95=float(upper[i]),
-                               dates=len(groups), draws=draws, method="date_block_percentile"))
+                               files=len(names), draws=draws, method="stratified_file_percentile"))
     return result
 
 

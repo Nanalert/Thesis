@@ -3,28 +3,13 @@ from __future__ import annotations
 
 import csv
 import hashlib
-from collections import defaultdict
-from datetime import datetime
 
 import numpy as np
 from sklearn.feature_selection import f_classif
 
 from scripts import build_metadata
 from .common_nn import CHANNEL_NAMES, load_csv12
-from .project_paths import METADATA, PROJECT
-
-
-def label_sources():
-    """Compare the archived labels with a fresh, read-only README parse."""
-    with METADATA.open(newline="", encoding="utf-8-sig") as src:
-        archived = {r["file_name"]: int(r["label"]) for r in csv.DictReader(src)
-                    if r["label_known"].lower() == "true"}
-    readme = build_metadata.readme_labels()
-    if archived.keys() != readme.keys():
-        raise ValueError("README and archive disagree on which files are labelled")
-    differences = {name: {"archive": archived[name], "readme": readme[name]}
-                   for name in sorted(archived) if archived[name] != readme[name]}
-    return {"archive": archived, "readme": readme}, differences
+from .project_paths import PROJECT
 
 
 def recordings(labels):
@@ -33,9 +18,6 @@ def recordings(labels):
     seen = set()
     for name in sorted(labels):
         path = lookup[name]
-        date = datetime.strptime(name.split("-")[0], "%y.%m.%d").date().isoformat()
-        if path.parent.name != "EXP-" + date:
-            raise ValueError(f"Folder and recording date disagree: {name}")
         digest = hashlib.sha256(path.read_bytes()).digest()
         if digest in seen:
             raise ValueError(f"Duplicate labelled recording: {path}")

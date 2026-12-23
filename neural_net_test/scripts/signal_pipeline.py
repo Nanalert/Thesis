@@ -1,4 +1,4 @@
-"""Shared peak preprocessing and supervised training for experiments 24-28."""
+"""Shared peak preprocessing and supervised training for the four-fold study."""
 from __future__ import annotations
 
 from pathlib import Path
@@ -9,7 +9,7 @@ from torch import nn
 from torch.utils.data import DataLoader, TensorDataset
 
 from .common_nn import (
-    DEVICE, FIXED_LENGTH, append_epoch, binary_metrics, load_csv12,
+    DEVICE, FIXED_LENGTH, append_epoch, binary_metrics,
     normalize_train_val_test, resize_signal, tune_threshold,
 )
 
@@ -61,24 +61,11 @@ def views_from_crop(crop, channels, kind, length):
     return out.T.astype(np.float32)
 
 
-def load_stack(paths: list[Path], channels: list[int], kind: str) -> np.ndarray:
-    return np.stack([transform_signal(load_csv12(p), channels, kind) for p in paths]).astype(np.float32)
-
-
 def apply_scaler(x, scaler):
     """Apply training statistics without refitting on the held-out files."""
     mean = np.asarray(scaler["mean"], dtype=np.float32)[None, :, None]
     std = np.asarray(scaler["std"], dtype=np.float32)[None, :, None]
     return (x - mean) / std
-
-
-def normalize_pretraining(pre: np.ndarray, train: np.ndarray, val: np.ndarray, test: np.ndarray):
-    fit = np.concatenate([pre, train], axis=0)
-    mean = fit.mean(axis=(0, 2), keepdims=True)
-    std = fit.std(axis=(0, 2), keepdims=True)
-    std = np.where(std < 1e-6, 1e-6, std)
-    scaler = {"method": "zscore_from_pretrain_plus_train_only", "mean": mean.ravel().tolist(), "std": std.ravel().tolist()}
-    return tuple(((x - mean) / std).astype(np.float32) for x in (pre, train, val, test)) + (scaler,)
 
 
 def normalize(train, val, test):
@@ -162,12 +149,3 @@ def predict_probs(model: nn.Module, x: np.ndarray, y: np.ndarray) -> np.ndarray:
         for xb, _ in make_loader(x, y, False):
             probs.extend(torch.sigmoid(model(xb.to(DEVICE))).cpu().numpy().tolist())
     return np.asarray(probs, dtype=np.float32)
-
-
-def aggregate_file_probs(window_probs: np.ndarray, file_ids: list[int], n_files: int) -> np.ndarray:
-    ids = np.asarray(file_ids)
-    out = []
-    for file_id in range(n_files):
-        p = window_probs[ids == file_id]
-        out.append(float(0.5 * p.mean() + 0.5 * p.max()))
-    return np.asarray(out, dtype=np.float32)

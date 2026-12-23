@@ -15,14 +15,22 @@ if not __package__:
 
 PROJECT = Path(__file__).resolve().parents[1]
 
-from scripts.shared import write_rows
+from neural_net_test.scripts.project_paths import DATASET
+import csv
+
+
+def write_rows(path, rows):
+    with path.open("w", newline="", encoding="utf-8") as file:
+        writer = csv.DictWriter(file, fieldnames=rows[0].keys())
+        writer.writeheader()
+        writer.writerows(rows)
+
 
 # =========================
 # CONFIG (edit this section)
 # =========================
-DATA_PLAY_DIR = PROJECT / "data_play"
-DATA_ROOT = PROJECT / "data_play/Data Sets"
-README_PATH = PROJECT / "data_play/README.txt"
+DATA_ROOT = DATASET / "Data Sets"
+README_PATH = DATASET / "README.txt"
 # Do not overwrite the archived labels and four-fold assignments.
 OUTPUT_DIR = PROJECT / "split/rebuilt"
 INCLUDE_AMBIENT = False

@@ -10,7 +10,7 @@ from .diagnostics import (
     bootstrap_intervals, learning_curve, majority_baseline, plot_gradcam, temporal_gradcam,
 )
 from .held_out_reports import POLICIES
-from .run_advanced_binary_classification import InceptionNet1D
+from .inception import InceptionNet1D
 from .signal_pipeline import EarlyStop
 from .study_config import CONFIG, read_config
 
@@ -36,13 +36,13 @@ class DiagnosticTests(unittest.TestCase):
     def test_baseline_and_bootstrap(self):
         rows = [dict(file=str(i), policy=POLICIES[0], seed=seed, label=i%2, prediction=i%2)
                 for seed in (42, 101) for i in range(6)]
-        dates = {str(i): str(i//2) for i in range(6)}
-        perfect = bootstrap_intervals(rows, dates, 100)
+        labels = {str(i): i%2 for i in range(6)}
+        perfect = bootstrap_intervals(rows, labels, 100)
         self.assertTrue(all(r["lower_95"] == r["upper_95"] == 1 for r in perfect))
         dummy = majority_baseline([0, 0, 1], rows)
         self.assertTrue(all(r["prediction"] == 0 for r in dummy))
-        intervals = bootstrap_intervals(dummy, dates, 100)
-        self.assertEqual(intervals, bootstrap_intervals(dummy, dates, 100))
+        intervals = bootstrap_intervals(dummy, labels, 100)
+        self.assertEqual(intervals, bootstrap_intervals(dummy, labels, 100))
         self.assertEqual(next(r for r in intervals if r["metric"] == "balanced_accuracy")["estimate"], .5)
 
     def test_gradcam_and_learning_curve(self):

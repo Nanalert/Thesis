@@ -10,7 +10,7 @@ Scores are pooled across the 44 held-out recordings per seed, then averaged acro
 |---|---:|---:|---:|
 | 4-fold | 0.937 | 91.7% | 91.0% |
 
-Recording date is not used to assign files to folds, so the test measures performance on held-out files, not necessarily unseen recording dates. See [saved aggregate scores](neural_net_test/published_results/) and the [workflow notes](neural_net_test/README.txt). These scores evaluate validation-selected settings, not a single universal model.
+The split is file-based and uses only the fold manifest. Each rotation uses 22 training, 11 validation and 11 test files with no overlap. Every file is tested once per seed. See [saved aggregate scores](neural_net_test/published_results/). These scores evaluate validation-selected settings, not a single universal model.
 
 ## Setup
 
@@ -37,10 +37,12 @@ python scripts/prepare_dataset.py "/path/to/extracted/SEISMIC-AL TRL-4"
 python neural_net_test/scripts/run_grouped.py --check
 ```
 
-The study uses 29 present and 15 absent recordings based on the source README. The tracked [fold manifest](split/file_folds.csv) preserves exactly which file was held out in each four-fold rotation. The current workflow does not require the legacy `split/cv/` copies. DVC pointers record the original local snapshots; there is no configured remote, and `dvc pull` is not required for this setup. No dataset redistribution rights are asserted here.
+The study uses 29 present and 15 absent recordings based on the source README. The tracked [fold manifest](split/file_folds.csv) preserves the original four-fold assignments. The prepared dataset stays local under `dataset/`.
 
-Training is optional and is never started by CI. When ready, run `python neural_net_test/scripts/run_grouped.py` for the four-fold study. Results and MLflow tracking stay local. The notebook sources are optional: install `jupyterlab seaborn`, run `python scripts/build_metadata.py`, then open `data_analysis/analysis_notebooks/` from Jupyter. Some notebooks describe historical exploratory settings, not the current training protocol.
+Training is optional and is never started by CI. Run `python neural_net_test/scripts/run_grouped.py` for the four-fold study. Edit [classification.yaml](neural_net_test/classification.yaml) to set lengths, seeds and training parameters. Results, checkpoints and MLflow tracking stay local. Select settings on validation only; the fixed 0.5 threshold is primary. Exploratory intervals on new runs resample files within class and do not account for dependence between recordings.
 
-## Before publishing
+## Dataset credit
 
-Review staged files and choose a code license before granting reuse rights. The repository excludes raw recordings, local caches, historical runs, checkpoints, thesis drafts and third-party PDFs. CI runs automatically once pushed to GitHub. No credentials or DVC remote are required for its synthetic-data tests.
+**LLC SafeLine (2025).** *Detection of a LandMine in Chernozem Based of the Seismic Echo Signal of the Rayleigh Wave in the Transitional Frequency Range* (Version 1.0) [Dataset]. Zenodo. [doi:10.5281/zenodo.17484555](https://doi.org/10.5281/zenodo.17484555).
+
+The dataset is not redistributed in this repository.

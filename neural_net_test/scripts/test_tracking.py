@@ -8,7 +8,7 @@ from unittest.mock import patch
 import numpy as np
 
 from scripts import build_metadata
-from neural_net_test.scripts import common_nn, date_splits, run_grouped as runner
+from neural_net_test.scripts import common_nn, file_splits, run_grouped as runner
 from neural_net_test.scripts.tracking import StudyTracker
 
 
@@ -20,13 +20,11 @@ class TrackingTests(unittest.TestCase):
         self.store = self.root / "tracking"
         self.study = self.root / "study"
         stack.enter_context(patch.object(runner, "STUDY", self.study))
-        stack.enter_context(patch.object(date_splits, "PROJECT", self.root))
+        stack.enter_context(patch.object(file_splits, "PROJECT", self.root))
         stack.enter_context(patch.object(build_metadata, "PROJECT", self.root))
         stack.enter_context(patch.object(build_metadata, "DATA_ROOT", self.root / "data"))
         stack.enter_context(patch.object(build_metadata, "README_PATH", self.root / "README.txt"))
-        stack.enter_context(patch.object(date_splits, "FOLD_MANIFEST", self.root / "folds.csv"))
-        common_nn._readme_labels.cache_clear()
-        self.addCleanup(common_nn._readme_labels.cache_clear)
+        stack.enter_context(patch.object(file_splits, "FOLD_MANIFEST", self.root / "folds.csv"))
         stack.enter_context(patch.dict(runner.REPORT, gradcam=False, bootstrap_draws=100))
         self.make_dataset()
 
@@ -53,7 +51,7 @@ class TrackingTests(unittest.TestCase):
         rows = ["file_name,val_fold,test_fold"]
         for i, name in enumerate(groups[0] + groups[1]):
             rows.append(f"{name},{i % 4 + 1},{(i - 1) % 4 + 1}")
-        date_splits.FOLD_MANIFEST.write_text("\n".join(rows) + "\n")
+        file_splits.FOLD_MANIFEST.write_text("\n".join(rows) + "\n")
 
     def test_check_does_not_train_or_create_runs(self):
         with patch.object(runner, "StudyTracker", side_effect=AssertionError), \
@@ -67,7 +65,7 @@ class TrackingTests(unittest.TestCase):
         paths = list(build_metadata.DATA_ROOT.glob("*/*.csv"))
         paths[1].write_bytes(paths[0].read_bytes())
         with self.assertRaisesRegex(ValueError, "Duplicate"):
-            list(date_splits.prepare_rotations(build_metadata.readme_labels()))
+            list(file_splits.prepare_rotations(build_metadata.readme_labels()))
 
     @staticmethod
     def simulate_fit(folder, cfg, train, val, seed):

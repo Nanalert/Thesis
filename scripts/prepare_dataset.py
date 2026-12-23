@@ -9,7 +9,7 @@ if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from neural_net_test.scripts.common_nn import CHANNEL_NAMES
-from scripts import build_metadata
+from neural_net_test.scripts.project_paths import DATASET
 
 
 def prepare(source, destination):
@@ -38,8 +38,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path, help="Extracted folder containing Data Sets and README.txt")
     args = parser.parse_args()
-    output = build_metadata.DATA_PLAY_DIR
-    # A checkout may already contain the DVC pointers in data_play.
+    output = DATASET
     with TemporaryDirectory(dir=output.parent) as tmp:
         staged = Path(tmp) / "prepared"
         targets = [output / name for name in ("README.txt", "Data Sets")]

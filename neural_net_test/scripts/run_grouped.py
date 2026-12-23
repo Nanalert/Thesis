@@ -21,9 +21,9 @@ from neural_net_test.scripts.common_nn import (
     normalize_by_train, save_json, set_seed, tune_threshold,
 )
 from scripts.build_metadata import readme_labels
-from neural_net_test.scripts.date_splits import prepare_rotations
+from neural_net_test.scripts.file_splits import prepare_rotations
 from neural_net_test.scripts.held_out_reports import POLICIES, reports, write_csv
-from neural_net_test.scripts.run_advanced_binary_classification import InceptionNet1D
+from neural_net_test.scripts.inception import InceptionNet1D
 from neural_net_test.scripts.tracking import StudyTracker
 from neural_net_test.scripts.study_config import read_config
 from neural_net_test.scripts.diagnostics import (
@@ -223,19 +223,19 @@ def run_protocol(labels, check_only, tracker=None):
 
 
 def evaluate_protocol(root, rotations, choices):
-    predictions, baseline, expected, dates = [], [], {}, {}
+    predictions, baseline, expected = [], [], {}
     for fold, split, _ in rotations:
         paths, y = split["test"]
         expected.update({p.name: (fold, int(label)) for p, label in zip(paths, y)})
-        dates.update({p.name: p.parent.name for p in paths})
         selected = evaluate_fold(root / f"fold_{fold}", fold, choices[fold], split["test"])
         predictions.extend(selected)
         baseline.extend(majority_baseline(split["train"][1], selected))
     results = reports(predictions, expected, SEEDS)
     dummy = reports(baseline, expected, SEEDS, policies=(POLICIES[0],))
     results.update({f"dummy_{key}": rows for key, rows in dummy.items()})
-    results["confidence_intervals"] = bootstrap_intervals(predictions, dates, REPORT["bootstrap_draws"])
-    results["dummy_confidence_intervals"] = bootstrap_intervals(baseline, dates, REPORT["bootstrap_draws"])
+    labels = {name: label for name, (_, label) in expected.items()}
+    results["file_confidence_intervals"] = bootstrap_intervals(predictions, labels, REPORT["bootstrap_draws"])
+    results["dummy_file_confidence_intervals"] = bootstrap_intervals(baseline, labels, REPORT["bootstrap_draws"])
     for name, rows in results.items():
         write_csv(root / "reports" / f"{name}.csv", rows)
     return results
