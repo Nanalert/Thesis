@@ -1,0 +1,498 @@
+Thesis Paper Plan
+
+1. Working Title
+
+Detection of Mine Simulator Presence from Multi-Channel Signal Files Using Feature-Based Machine Learning
+
+Alternative title:
+Feature Engineering and Classical/Neural Model Comparison for File-Level Mine Simulator Detection
+
+
+2. Core Research Idea
+
+This thesis studies whether one signal file can be classified as:
+- mine simulator present
+- no mine simulator
+
+The work focuses on a small labeled dataset.
+Because of this, the thesis uses:
+- careful data handling
+- feature extraction
+- cross validation
+- model comparison
+
+The final goal is not exact localization or counting.
+The goal is binary file-level classification.
+
+
+3. Short Abstract-Style Draft
+
+This thesis investigates file-level detection of mine simulator presence from multi-channel signal recordings. The dataset contains 128 files in total, but only 44 files have trusted labels for the target task. Because the labeled dataset is small, the study focuses on feature-based machine learning rather than large end-to-end deep models. A systematic experimental process is used, including augmentation tests, feature engineering, channel analysis, outlier handling, preprocessing experiments, and comparison of multiple classifiers. The strongest results are achieved using raw data, top-ranked channels, rich frequency-domain features, pairwise channel-correlation features, z-score normalization, and 4-fold cross validation. Among the tested classifiers, a boosted decision tree gives the best overall result with F1 = 0.9310 and accuracy = 0.9091. The study shows that careful feature design and model comparison are more useful than additional preprocessing or augmentation for this dataset.
+
+
+4. Main Research Question
+
+Main question:
+- Can a machine learning model detect mine simulator presence from one signal file with reliable performance?
+
+Supporting questions:
+- Which feature type works best for this dataset?
+- Does preprocessing help?
+- Does augmentation help?
+- Which channels are most useful?
+- Which classifier works best on the final feature set?
+
+
+5. Main Contribution of the Thesis
+
+You can present the contribution like this:
+- built a clean file-level classification pipeline for a small labeled dataset
+- tested multiple feature engineering strategies
+- tested augmentation and preprocessing systematically
+- identified the most informative channels
+- compared neural and classical ML models fairly
+- found a final strong setup with boosted trees
+
+
+6. Suggested Thesis Structure
+
+Chapter 1. Introduction
+What to write:
+- background of the problem
+- why this detection task matters
+- difficulty of small labeled datasets
+- aim of the thesis
+- research questions
+- contribution summary
+
+Images to include:
+- one simple pipeline overview figure
+- maybe one sample signal plot to show what one file looks like
+
+
+Chapter 2. Background and Related Work
+What to write:
+- basic idea of machine learning classification
+- binary classification
+- feature extraction for signal data
+- frequency-domain analysis
+- classical models and neural models for small datasets
+- small-data challenges
+- evaluation with cross validation
+
+Images to include:
+- simple diagram of supervised learning
+- simple diagram of time-domain vs frequency-domain features
+
+Optional tables:
+- summary of related papers
+  columns: paper, data type, method, main result, relation to your work
+
+
+Chapter 3. Dataset and Problem Definition
+What to write:
+- where the dataset came from
+- total files: 128
+- trusted labeled files: 44
+- unlabeled files: 84
+- meaning of label 0 and 1
+- one file = one sample
+- limitations of label quality
+- why task is file-level classification, not localization
+
+Images to include:
+- folder / data organization diagram
+- label distribution chart
+- maybe example waveform from class 0 and class 1
+
+Tables to include:
+- dataset summary table
+  - total files
+  - labeled files
+  - unlabeled files
+  - class 0 count
+  - class 1 count
+
+
+Chapter 4. Methodology
+What to write:
+- full pipeline from raw file to prediction
+- data handling approach
+- channel selection idea
+- feature extraction methods tested
+- normalization method
+- cross validation setup
+- threshold tuning
+- models tested
+- evaluation metrics
+
+Important subsections:
+4.1 Data handling
+4.2 Feature extraction
+4.3 Channel analysis and outlier handling
+4.4 Models
+4.5 Cross validation and metrics
+
+Images to include:
+- full method flowchart
+  raw file -> channel selection -> feature extraction -> normalization -> model -> prediction
+- feature extraction diagram
+- threshold tuning diagram
+
+Tables to include:
+- tested feature methods
+- tested models
+- hyperparameter summary table
+
+
+Chapter 5. Experimental Design
+What to write:
+- how experiments were grouped
+- why augmentation was tested
+- why preprocessing was tested
+- why feature engineering became the focus
+- why final classical model comparison was done
+
+Good experiment groups:
+- augmentation tests
+- handling_1 feature tests
+- handling_2 data diagnostics
+- super_test combined strong settings
+- ultra_test preprocessing tests
+- ultra_test classical model comparison
+
+Images to include:
+- experiment roadmap figure
+  baseline -> augmentation -> feature engineering -> preprocessing -> model comparison
+
+Tables to include:
+- experiment plan table with objective of each stage
+
+
+Chapter 6. Results
+What to write:
+- results of each experiment stage
+- what improved
+- what did not improve
+- final best model
+- comparison between best models
+
+Suggested order:
+6.1 Augmentation results
+6.2 Feature method results
+6.3 Channel and outlier analysis
+6.4 Preprocessing results
+6.5 Final model comparison
+
+Important results to highlight:
+- augmentation did not clearly help
+- frequency features were better than simple time features
+- top channels helped
+- removing one outlier helped
+- preprocessing from seisproc.py did not help
+- boosted decision tree gave the best final result
+
+Images to include:
+- bar chart of main experiment groups by F1
+- bar chart of ultra_test model comparison
+- channel ranking figure
+- train/validation loss curves for main neural runs
+- maybe confusion matrix of final best model (fold-average or one representative fold)
+
+Tables to include:
+- main experiment results table
+- final model comparison table
+- fold-wise result table for final best model
+
+
+Chapter 7. Discussion
+What to write:
+- why frequency features helped
+- why pairwise channel features helped
+- why preprocessing did not help in this setup
+- why augmentation was not useful here
+- why boosted tree slightly beat MLP
+- what this means for small datasets
+
+Also discuss limitations:
+- only 44 trusted labeled files
+- file-level labels only
+- no exact location labels
+- outlier decision is analysis-based, not expert-confirmed
+- results are dataset-specific
+
+Images to include:
+- maybe one summary diagram: what helped vs what did not help
+
+
+Chapter 8. Conclusion and Future Work
+What to write:
+- restate the problem
+- restate the final best pipeline
+- restate the best result
+- main lesson from the study
+- future work ideas
+
+Future work ideas:
+- more labeled data
+- better label verification
+- stronger tree model tuning
+- more channel-interaction features
+- deeper comparison with raw-signal models when more data is available
+
+
+7. Suggested Final Story of the Thesis
+
+A strong story is:
+- small labeled dataset makes the problem difficult
+- simple baseline is not enough
+- augmentation and preprocessing were tested, but were not the main answer
+- better features and careful data handling gave the main gains
+- channel selection and outlier handling improved the pipeline
+- final model comparison showed boosted trees worked best on the strongest feature set
+
+This is a strong thesis story because it is:
+- logical
+- experimental
+- evidence-based
+- honest about what failed and what succeeded
+
+
+8. Suggested Figures / Images to Include
+
+These are the most useful figures to include.
+
+Figure 1. Overall pipeline diagram
+Show:
+- raw CSV
+- outlier removal
+- top 6 channels
+- feature extraction
+- normalization
+- 4-fold CV
+- classifier
+- prediction
+
+Why:
+- gives the reader a full picture immediately
+
+
+Figure 2. Dataset summary chart
+Show:
+- total files
+- labeled files
+- unlabeled files
+- class 0 vs class 1 distribution
+
+Why:
+- makes the small-data challenge very clear
+
+
+Figure 3. Example raw signal plots
+Show:
+- 1 or 2 files
+- maybe class 0 and class 1 examples
+- only a few selected channels so it stays readable
+
+Why:
+- helps readers understand what the raw data looks like
+
+
+Figure 4. Channel ranking chart
+Show:
+- channels sorted by CV F1 from channel analysis
+
+Why:
+- supports why top 6 channels were chosen
+
+
+Figure 5. Experiment stage comparison
+Show:
+- best result from each main stage:
+  - baseline / handling_1 / super_test / ultra_test
+
+Why:
+- clearly shows project progress
+
+
+Figure 6. Preprocessing comparison chart
+Show:
+- raw vs detrend vs bandpass vs other preprocessing
+
+Why:
+- supports the statement that preprocessing did not help
+
+
+Figure 7. Final model comparison chart
+Show:
+- MLP
+- Random Forest
+- Boosted Tree
+- Bagging Tree
+- Decision Tree
+- KNN
+- Naive Bayes
+- Voting
+- maybe logistic regression and SVM too
+
+Metric:
+- F1 as main chart
+- accuracy can be shown in a second chart or table
+
+Why:
+- this is one of the strongest parts of your final results
+
+
+Figure 8. Loss curves for important neural runs
+Show:
+- train loss and validation loss for:
+  - raw_best_base
+  - best super_test neural model
+  - best ultra_test MLP
+
+Why:
+- useful for showing learning behavior
+- useful for discussing overfitting and stability
+
+
+Figure 9. Confusion matrix of final best model
+Show:
+- TP, TN, FP, FN for the boosted tree result
+- can be one representative fold or fold-averaged counts
+
+Why:
+- easy for readers to understand prediction behavior
+
+
+Figure 10. Feature concept diagram
+Show:
+- time-domain features
+- frequency-domain features
+- pairwise channel features
+
+Why:
+- very useful in methodology section
+
+
+9. Suggested Tables to Include
+
+Table 1. Dataset summary
+- total files
+- labeled files
+- unlabeled files
+- class counts
+
+Table 2. Experiment stages
+- stage name
+- purpose
+- main methods tested
+- key finding
+
+Table 3. Feature method comparison
+- enhanced_time_features
+- frequency_features
+- hybrid_features
+
+Table 4. Preprocessing comparison
+- raw
+- detrend
+- bandpass
+- combinations
+
+Table 5. Final model comparison
+- model
+- F1 mean
+- F1 std
+- accuracy mean
+- accuracy std
+
+Table 6. Final best pipeline settings
+- outlier removal
+- channels
+- feature type
+- normalization
+- CV
+- model
+- threshold tuning
+
+
+10. What to Put in the Abstract
+
+A good abstract should contain:
+- the problem
+- the data challenge
+- the method idea
+- what was tested
+- final best result
+- main conclusion
+
+Simple abstract structure:
+1. problem background
+2. dataset limitation
+3. proposed approach
+4. experiments
+5. final best result
+6. key conclusion
+
+
+11. Short Abstract Draft You Can Start From
+
+This thesis investigates file-level detection of mine simulator presence from multi-channel signal recordings. The dataset contains 128 files, but only 44 files have trusted labels for the target task. To address the small-data setting, the work focuses on feature-based machine learning with careful data handling, channel selection, and cross validation. Several experimental stages are conducted, including augmentation, feature engineering, preprocessing, and model comparison. The results show that augmentation and additional preprocessing do not improve performance for this dataset, while frequency-based features, pairwise channel-correlation features, and outlier handling provide clear gains. Among the tested classifiers, a boosted decision tree achieves the best overall performance with F1 = 0.9310 and accuracy = 0.9091. The study demonstrates that careful feature design and systematic model comparison are more effective than extra preprocessing for this task.
+
+
+12. What to Put in the Introduction
+
+The introduction should answer:
+- what is the problem?
+- why is it important?
+- why is it difficult?
+- what is your approach?
+- what are your contributions?
+
+A good simple flow:
+- explain the detection task
+- explain that labeled data is small
+- explain why this makes model design hard
+- explain that this thesis explores a feature-based ML approach
+- explain that many alternatives were tested systematically
+
+
+13. What to Put in the Discussion
+
+In discussion, you should not just repeat results.
+You should explain what the results mean.
+
+Good points to discuss:
+- why frequency features helped more than simple time features
+- why channel relationships mattered
+- why preprocessing did not help in this setup
+- why classical ensemble trees were strong
+- why MLP still remained competitive
+- what the limitations are
+
+
+14. Final Best Pipeline to Present in the Thesis
+
+Current final best pipeline:
+- raw data
+- remove 25.07.30-13.csv
+- keep top 6 channels: 3, 8, 7, 10, 2, 11
+- extract rich frequency features
+- add pairwise channel correlation features
+- z-score normalization
+- 4-fold cross validation
+- boosted decision tree classifier
+- validation threshold tuning
+
+
+15. Simple Final Advice for Writing
+
+When writing the thesis:
+- keep the story logical
+- show that each experiment had a reason
+- show what failed, not only what worked
+- use figures to reduce long explanation
+- always connect the final best model back to evidence from earlier stages
+
+The strongest message of your thesis is not only that one model got the best score.
+The strongest message is that you used a careful, step-by-step process to find what actually works for this dataset.

@@ -1,0 +1,14 @@
+# Change study_name before comparing different settings.
+study_name: classification_readme_review
+lengths: [512, 1000, 1024, 2048]
+seeds: [42, 101, 102, 103, 104, 105]
+training:
+  epochs: 80
+  batch_size: 8
+  learning_rate: 0.001
+  patience: 20
+  min_epochs: 25
+  min_delta: 0.0001
+report:
+  bootstrap_draws: 2000
+  gradcam: true

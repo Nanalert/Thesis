@@ -1,0 +1,3 @@
+policy,variation,f1_mean,f1_sd,accuracy_mean,accuracy_sd,balanced_accuracy_mean,balanced_accuracy_sd,precision_mean,precision_sd,recall_mean,recall_sd,specificity_mean,specificity_sd
+fixed_0.5,seeds_pooled_files,0.7945205479452054,0.0,0.6590909090909091,0.0,0.5,0.0,0.6590909090909091,0.0,1.0,0.0,0.0,0.0
+fixed_0.5,folds_equal_weight,0.793859649122807,0.032163742690058506,0.6590909090909091,0.045454545454545414,0.5,0.0,0.6590909090909091,0.045454545454545414,1.0,0.0,0.0,0.0

@@ -1,0 +1,20 @@
+DnRDB-Inspired Denoising Test Report
+
+What was tested
+- Residual dense CNN denoiser inspired by DnRDB.
+- STFT magnitude is used as time-frequency input.
+- Model predicts a time-frequency mask.
+- Denoised signal is reconstructed with inverse STFT.
+- Then the same MLP feature classifier is trained.
+
+Important limitation
+- This is not the exact paper setup because we do not have true clean/noisy signal pairs.
+- Noisy pairs were created from our training signals using synthetic noise.
+
+Ranking by mean tuned test F1
+- raw: F1 0.7954 +/- 0.0299, accuracy 0.6773, balanced accuracy 0.5629, ROC-AUC 0.6714, runs 40, vs raw +0.0000
+- dnrdb_denoised: F1 0.7912 +/- 0.0275, accuracy 0.6705, balanced accuracy 0.5549, ROC-AUC 0.6732, runs 40, vs raw -0.0043
+
+Simple conclusion
+- Best mode: raw.
+- If denoised is worse than raw, the denoiser may be removing useful mine-related signal.

@@ -1,0 +1,35 @@
+Train-With-Pretrained Top-10 Report
+
+What was tested
+- Pretrained a 1D-CNN autoencoder encoder.
+- Pretraining used fold train labeled files plus fold train_unlabeled files only.
+- Then fine-tuned binary classifiers using labeled train files.
+- Tested 10 architecture settings and 10 augmentation settings.
+- Same 4-fold CV and repeated seed rule.
+
+Architecture group ranking
+- arch_01_linear_head: F1 0.8925 +/- 0.0479, accuracy 0.8523, balanced accuracy 0.8196, recall 0.9393, specificity 0.7000, ROC-AUC 0.9705, runs 40
+- arch_03_deep_mlp_head: F1 0.8762 +/- 0.0510, accuracy 0.8409, balanced accuracy 0.8268, recall 0.8786, specificity 0.7750, ROC-AUC 0.9491, runs 40
+- arch_02_mlp_head: F1 0.8646 +/- 0.0496, accuracy 0.8136, balanced accuracy 0.7799, recall 0.9036, specificity 0.6562, ROC-AUC 0.9634, runs 40
+- arch_10_residual_head: F1 0.8591 +/- 0.0485, accuracy 0.8114, balanced accuracy 0.7795, recall 0.8964, specificity 0.6625, ROC-AUC 0.9598, runs 40
+- arch_07_high_dropout: F1 0.8578 +/- 0.0487, accuracy 0.8045, balanced accuracy 0.7701, recall 0.8964, specificity 0.6438, ROC-AUC 0.9607, runs 40
+- arch_04_attention_pool: F1 0.8568 +/- 0.0666, accuracy 0.8068, balanced accuracy 0.7759, recall 0.8893, specificity 0.6625, ROC-AUC 0.9098, runs 40
+- arch_08_low_dropout: F1 0.8550 +/- 0.0361, accuracy 0.8068, balanced accuracy 0.7746, recall 0.8929, specificity 0.6562, ROC-AUC 0.9580, runs 40
+- arch_06_avg_max_pool: F1 0.8328 +/- 0.0303, accuracy 0.7750, balanced accuracy 0.7375, recall 0.8750, specificity 0.6000, ROC-AUC 0.9116, runs 40
+- arch_05_max_pool: F1 0.7783 +/- 0.2081, accuracy 0.7523, balanced accuracy 0.7237, recall 0.8286, specificity 0.6188, ROC-AUC 0.9134, runs 40
+- arch_09_frozen_encoder: F1 0.7529 +/- 0.0983, accuracy 0.6773, balanced accuracy 0.6272, recall 0.8107, specificity 0.4437, ROC-AUC 0.7625, runs 40
+
+Augmentation group ranking
+- aug_10_polarity_flip: F1 0.9115 +/- 0.0571, accuracy 0.8818, balanced accuracy 0.8656, recall 0.9250, specificity 0.8063, ROC-AUC 0.9688, runs 40
+- aug_02_random_shift: F1 0.9045 +/- 0.0758, accuracy 0.8705, balanced accuracy 0.8433, recall 0.9429, specificity 0.7438, ROC-AUC 0.9723, runs 40
+- aug_03_channel_dropout: F1 0.8911 +/- 0.0550, accuracy 0.8477, balanced accuracy 0.8147, recall 0.9357, specificity 0.6937, ROC-AUC 0.9821, runs 40
+- aug_08_time_mask: F1 0.8842 +/- 0.0532, accuracy 0.8386, balanced accuracy 0.8076, recall 0.9214, specificity 0.6937, ROC-AUC 0.9795, runs 40
+- aug_07_amplitude_scaling: F1 0.8779 +/- 0.0481, accuracy 0.8341, balanced accuracy 0.8027, recall 0.9179, specificity 0.6875, ROC-AUC 0.9563, runs 40
+- aug_06_colored_noise: F1 0.8715 +/- 0.0448, accuracy 0.8364, balanced accuracy 0.8205, recall 0.8786, specificity 0.7625, ROC-AUC 0.9679, runs 40
+- aug_05_gaussian_noise: F1 0.8660 +/- 0.0588, accuracy 0.8250, balanced accuracy 0.8049, recall 0.8786, specificity 0.7312, ROC-AUC 0.9562, runs 40
+- aug_01_no_aug: F1 0.8641 +/- 0.0441, accuracy 0.8136, balanced accuracy 0.7786, recall 0.9071, specificity 0.6500, ROC-AUC 0.9705, runs 40
+- aug_09_time_stretch: F1 0.8606 +/- 0.0719, accuracy 0.8273, balanced accuracy 0.8107, recall 0.8714, specificity 0.7500, ROC-AUC 0.9786, runs 40
+- aug_04_real_noise_superpose: F1 0.8584 +/- 0.0475, accuracy 0.8091, balanced accuracy 0.7790, recall 0.8893, specificity 0.6687, ROC-AUC 0.9786, runs 40
+
+Simple conclusion: best train-with-pretrained setup is aug_10_polarity_flip with F1 0.9115.
+This is cross-validation, not final unseen-test performance.

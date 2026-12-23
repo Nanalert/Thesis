@@ -1,0 +1,23 @@
+Combined Method Tests Report
+
+What was tested
+- All methods use 4-fold CV and the same repeated seed rule.
+- Main baseline is peak-centered top-4 feature MLP.
+- Only combined methods that were not fully tested before are included.
+
+Ranking by mean tuned test F1
+- peak_top4_inception_raw: F1 0.9453 +/- 0.0521, accuracy 0.9295, balanced accuracy 0.9219, recall 0.9500, specificity 0.8938, ROC-AUC 0.9366, runs 40, vs baseline +0.0698
+- peak_all12_mlp: F1 0.9120 +/- 0.0467, accuracy 0.8773, balanced accuracy 0.8420, recall 0.9714, specificity 0.7125, ROC-AUC 0.9018, runs 40, vs baseline +0.0365
+- peak_top4_mlp_baseline: F1 0.8755 +/- 0.0877, accuracy 0.8159, balanced accuracy 0.7629, recall 0.9571, specificity 0.5687, ROC-AUC 0.8964, runs 40, vs baseline +0.0000
+- peak_top4_mlp_class_weighted_loss: F1 0.8637 +/- 0.0831, accuracy 0.7977, balanced accuracy 0.7339, recall 0.9679, specificity 0.5000, ROC-AUC 0.8973, runs 40, vs baseline -0.0118
+- peak_top4_mlp_random_shift: F1 0.8484 +/- 0.0733, accuracy 0.7773, balanced accuracy 0.7098, recall 0.9571, specificity 0.4625, ROC-AUC 0.8768, runs 40, vs baseline -0.0272
+- peak_top4_mlp_class_balanced_sampler: F1 0.8373 +/- 0.0885, accuracy 0.7682, balanced accuracy 0.7121, recall 0.9179, specificity 0.5062, ROC-AUC 0.8786, runs 40, vs baseline -0.0382
+- peak_top4_mlp_real_noise_superpose: F1 0.8054 +/- 0.1287, accuracy 0.7409, balanced accuracy 0.6879, recall 0.8821, specificity 0.4938, ROC-AUC 0.8411, runs 40, vs baseline -0.0702
+- peak_top4_mlp_channel_dropout: F1 0.8033 +/- 0.0670, accuracy 0.7136, balanced accuracy 0.6411, recall 0.9071, specificity 0.3750, ROC-AUC 0.7607, runs 40, vs baseline -0.0722
+- peak_top4_mlp_addc_denoised_channel_dropout: F1 0.7915 +/- 0.0777, accuracy 0.7045, balanced accuracy 0.6339, recall 0.8929, specificity 0.3750, ROC-AUC 0.7946, runs 40, vs baseline -0.0840
+- peak_top6_mlp: F1 0.7886 +/- 0.0757, accuracy 0.7205, balanced accuracy 0.6772, recall 0.8357, specificity 0.5188, ROC-AUC 0.8473, runs 40, vs baseline -0.0869
+- peak_top4_mlp_per_file_maxabs: F1 0.7628 +/- 0.0646, accuracy 0.6477, balanced accuracy 0.5545, recall 0.8964, specificity 0.2125, ROC-AUC 0.7295, runs 40, vs baseline -0.1127
+
+Simple conclusion
+- Best combined setup: peak_top4_inception_raw.
+- This is cross-validation, not final unseen-test performance.

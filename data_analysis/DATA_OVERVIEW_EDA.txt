@@ -1,0 +1,123 @@
+DATA OVERVIEW AND EDA REPORT
+
+1. Dataset identity
+- Source folder: /home/pannatat/_thesis/data_play/Data Sets
+- README source: /home/pannatat/_thesis/data_play/README.txt
+- Task context used in this project: file-level binary classification (mine simulator present vs absent)
+
+2. Raw data overview
+- Total CSV files: 128
+- Total experiment folders: 10
+- Total raw CSV size: 243.18 MB
+- Duplicate file names: 0
+- File names are unique, so files can be regrouped without name collision.
+
+3. Folder-level breakdown
+- EXP-2025-07-10: 9 files, 70308 data rows
+- EXP-2025-07-17: 19 files, 148428 data rows
+- EXP-2025-07-18: 19 files, 116508 data rows
+- EXP-2025-07-19: 17 files, 105672 data rows
+- EXP-2025-07-24: 2 files, 15624 data rows
+- EXP-2025-07-30: 15 files, 117180 data rows
+- EXP-2025-08-04: 2 files, 15624 data rows
+- EXP-2025-08-10: 10 files, 78120 data rows
+- EXP-2025-08-17: 21 files, 164052 data rows
+- EXP-2025-08-26: 14 files, 109368 data rows
+
+4. File format
+- Format: semicolon-separated CSV
+- Header row present: yes
+- Header consistent across files: yes
+- Number of channels per file: 12
+- Channel names:
+  - CH01: Sensor 3 (far), X
+  - CH02: Sensor 3 (far), Y1
+  - CH03: Sensor 3 (far), Y2
+  - CH04: Sensor 3 (far), Z
+  - CH05: Sensor 2 (middle), X
+  - CH06: Sensor 2 (middle), Y1
+  - CH07: Sensor 2 (middle), Y2
+  - CH08: Sensor 2 (middle), Z
+  - CH09: Sensor 1 (near), X
+  - CH10: Sensor 1 (near), Y1
+  - CH11: Sensor 1 (near), Y2
+  - CH12: Sensor 1 (near), Z
+- Data values are floating-point numbers, often written in scientific notation.
+
+5. Row-count insight
+- All files: count=128, min=4620, median=7812.0, mean=7350.7, max=7812
+- Labeled files: count=44, min=7812, median=7812.0, mean=7812.0, max=7812
+- Unlabeled files: count=84, min=4620, median=7812.0, mean=7109.0, max=7812
+- File lengths are not identical. This is important because the pipeline must handle variable-length files before model training.
+
+6. Value range and data quality
+- Global minimum value across all channels and files: -0.941608786582947
+- Global maximum value across all channels and files: 0.894120216369629
+- Missing numeric cells found after the header row: 0
+- Non-numeric data cells found after the header row: 0
+- The raw signal values are centered close to zero and usually stay within a small range.
+
+7. Metadata overview
+- Metadata rows: 128
+- Labeled files: 44
+- Unlabeled files: 84
+- Label 1 files: 28
+- Label 0 files: 16
+- Files marked as ambient noise: 5
+- Files inside the detection folders: 45
+- Files with N=3 metadata flag: 44
+
+8. Label insight
+- The classification task in this project uses only the trusted labeled subset.
+- Label imbalance exists: class 1 has more files than class 0.
+- This is one reason why F1-score is important during evaluation.
+- Labeled files by experiment folder:
+  - EXP-2025-08-10: label_1=5, label_0=5
+  - EXP-2025-08-17: label_1=15, label_0=5
+  - EXP-2025-08-26: label_1=8, label_0=6
+
+9. Important metadata observations
+- The metadata table is useful, but its csv_path column still contains old absolute paths from another environment (/home/user/persistent/thesis/...).
+- That does not change the file names or labels, but it means the path column is stale and should not be treated as the current live path.
+- The most useful metadata fields for analysis were: experiment_folder, description, is_detection_folder, is_ambient_noise, has_n3, label_known, and label.
+
+10. Channel-level overview
+- All files use the same 12-channel layout.
+- Aggregate channel statistics from the raw data:
+  - CH01 (Sensor 3 (far), X): min=-0.824394, max=0.815323, mean=0.000016, std=0.038908
+  - CH02 (Sensor 3 (far), Y1): min=-0.809924, max=0.826019, mean=0.000156, std=0.041823
+  - CH03 (Sensor 3 (far), Y2): min=-0.811554, max=0.819357, mean=-0.000216, std=0.041085
+  - CH04 (Sensor 3 (far), Z): min=-0.798610, max=0.828215, mean=-0.000001, std=0.022293
+  - CH05 (Sensor 2 (middle), X): min=-0.859516, max=0.867673, mean=0.000005, std=0.035662
+  - CH06 (Sensor 2 (middle), Y1): min=-0.824078, max=0.844015, mean=0.000004, std=0.029537
+  - CH07 (Sensor 2 (middle), Y2): min=-0.827968, max=0.848315, mean=0.000011, std=0.031817
+  - CH08 (Sensor 2 (middle), Z): min=-0.847832, max=0.820860, mean=-0.000010, std=0.026651
+  - CH09 (Sensor 1 (near), X): min=-0.876994, max=0.894120, mean=-0.000004, std=0.038346
+  - CH10 (Sensor 1 (near), Y1): min=-0.846108, max=0.864382, mean=0.000019, std=0.033765
+  - CH11 (Sensor 1 (near), Y2): min=-0.876219, max=0.863956, mean=-0.000019, std=0.037523
+  - CH12 (Sensor 1 (near), Z): min=-0.941609, max=0.892918, mean=0.000001, std=0.030411
+- The channels are arranged as 3 sensors x 4 components: far, middle, near; and X, Y1, Y2, Z.
+
+11. Outlier insight from EDA
+- Top outlier candidates from simple file-level statistics:
+  - 25.07.19-8.csv: score=6.6743, rows=6216, mean_abs=0.013685, std_mean=0.074819, channel_std_max=0.092702
+  - 25.07.30-13.csv: score=6.4975, rows=7812, mean_abs=0.022351, std_mean=0.041478, channel_std_max=0.179100
+  - 25.07.19-16.csv: score=6.2703, rows=6216, mean_abs=0.013749, std_mean=0.066967, channel_std_max=0.089820
+  - 25.07.10-2.csv: score=6.1928, rows=7812, mean_abs=0.014638, std_mean=0.077411, channel_std_max=0.102324
+  - 25.07.19-9.csv: score=6.0809, rows=6216, mean_abs=0.012724, std_mean=0.068971, channel_std_max=0.101446
+- In this simple raw-EDA ranking, the highest outlier score is 25.07.19-8.csv.
+- 25.07.30-13.csv is still an important file to mention because it was a strong candidate in the earlier model-focused outlier analysis used later in the project.
+
+12. Practical data insights for the thesis
+- This is signal data stored as ordered multichannel time-series files.
+- One file is treated as one sample in the classification pipeline.
+- File lengths vary, so feature extraction is needed before using standard tabular classifiers.
+- The labeled subset is small, so evaluation must be careful and split design matters a lot.
+- Channel usefulness is not equal, which justifies channel ranking and channel-count ablation.
+- Possible outliers matter more than usual because the labeled dataset is small.
+- Metadata is rich enough to describe experimental conditions, but some metadata paths are stale and must be handled carefully.
+
+13. EDA-based conclusion
+- The dataset is structurally consistent: same header format, same 12 channels, and no duplicate file names in the working dataset folder.
+- The main practical challenges are not broken file structure but limited labeled data, class imbalance, varying file lengths, and a few unusual files.
+- These findings support the project choices already used later in the thesis: file-level handling, careful cross-validation, channel analysis, outlier checks, and feature extraction before final modeling.

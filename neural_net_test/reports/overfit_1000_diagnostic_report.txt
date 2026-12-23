@@ -1,0 +1,20 @@
+1000 Epoch Overfitting Diagnostic Report
+
+How to read this
+- best_epoch = epoch with lowest validation loss.
+- overfitting likely starts after best_epoch if train loss keeps going down but validation loss stops improving.
+- Full epoch-by-epoch curves are saved in each epoch_log.csv.
+
+Summary by experiment
+- advanced_inception_gelu_no_aug: mean best_epoch 89.0, range 9-301, mean best_val_loss 0.4367, runs 4, mean test F1 0.7486 +/- 0.0792
+- augmentation_channel_dropout_inception: mean best_epoch 226.2, range 13-833, mean best_val_loss 0.4635, runs 4, mean test F1 0.7999 +/- 0.0435
+- binary_mlp_all12: mean best_epoch 193.2, range 10-736, mean best_val_loss 0.4622, runs 4, mean test F1 0.8007 +/- 0.0229
+- binary_mlp_baseline_top4: mean best_epoch 27.2, range 21-38, mean best_val_loss 0.5264, runs 4, mean test F1 0.8007 +/- 0.0229
+- binary_mlp_peak_centered_top4: mean best_epoch 296.5, range 12-554, mean best_val_loss 0.3059, runs 4, mean test F1 0.8704 +/- 0.0729
+- channel_reconstruct_top4_from_other8_cnn: mean best_epoch 218.0, range 3-858, mean best_val_loss 1.1659, runs 4
+- self_supervised_cnn_autoencoder_all128: mean best_epoch 547.0, range 101-982, mean best_val_loss 0.7148, runs 4
+- self_supervised_cnn_autoencoder_unlabeled: mean best_epoch 750.0, range 139-989, mean best_val_loss 0.7156, runs 4
+
+Simple conclusion
+- If best_epoch is much lower than 1000, training longer is not useful for that setting.
+- The best checkpoint is still selected by validation loss, not final epoch.

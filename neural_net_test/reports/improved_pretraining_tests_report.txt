@@ -1,0 +1,25 @@
+Improved Pretraining Tests Report
+
+What was tested
+- Peak-centered pretraining input
+- Inception-style fine-tuning head
+- Full autoencoder pretraining
+- Masked autoencoder pretraining
+- Contrastive pretraining
+- Strict pretraining and all-128 pretraining
+- Longer full-autoencoder pretraining
+- Same 4-fold CV and repeated seed rule
+
+Ranking by mean tuned test F1
+- contrastive_strict_inception_head: F1 0.9032 +/- 0.0590, accuracy 0.8705, balanced accuracy 0.8487, recall 0.9286, specificity 0.7688, ROC-AUC 0.9571, runs 40, task contrastive, strict
+- full_ae_all128_inception_head: F1 0.8922 +/- 0.0567, accuracy 0.8477, balanced accuracy 0.8134, recall 0.9393, specificity 0.6875, ROC-AUC 0.9670, runs 40, task full_ae, non-strict
+- contrastive_all128_inception_head: F1 0.8893 +/- 0.0640, accuracy 0.8432, balanced accuracy 0.8045, recall 0.9464, specificity 0.6625, ROC-AUC 0.9679, runs 40, task contrastive, non-strict
+- masked_ae_all128_inception_head: F1 0.8736 +/- 0.0480, accuracy 0.8205, balanced accuracy 0.7786, recall 0.9321, specificity 0.6250, ROC-AUC 0.9821, runs 40, task masked_ae, non-strict
+- masked_ae_strict_inception_head: F1 0.8666 +/- 0.0522, accuracy 0.8182, balanced accuracy 0.7862, recall 0.9036, specificity 0.6687, ROC-AUC 0.9804, runs 40, task masked_ae, strict
+- long_full_ae_strict_inception_head: F1 0.8595 +/- 0.0471, accuracy 0.8068, balanced accuracy 0.7719, recall 0.9000, specificity 0.6438, ROC-AUC 0.9232, runs 40, task full_ae, strict
+- full_ae_strict_inception_head: F1 0.8428 +/- 0.0501, accuracy 0.7886, balanced accuracy 0.7562, recall 0.8750, specificity 0.6375, ROC-AUC 0.9420, runs 40, task full_ae, strict
+
+Simple conclusion
+- Best improved pretraining setup: contrastive_strict_inception_head.
+- all_128 variants are useful for future final model, but less clean for CV reporting because they use validation/test files without labels during pretraining.
+- This is cross-validation, not final unseen-test performance.

@@ -1,0 +1,39 @@
+Spectrogram CNN Test Report
+
+What was tested
+- Converted each file to a 3-channel 64x64 spectrogram image.
+- Image channel 1 = Sensor 1 spectrogram, channel 2 = Sensor 2, channel 3 = Sensor 3.
+- This uses all 12 raw channels because each sensor has 4 axes.
+- Tested VGG-style CNN, ResNet-style CNN, and Inception-style CNN.
+- Tested no augmentation, time shift, time stretch, and time mask.
+- Same 4-fold CV, repeated seed rule, and validation-based threshold tuning.
+
+Ranking by mean tuned test F1
+- inception_spectrogram + no_aug: F1 0.7768 +/- 0.0275, accuracy 0.6432, balanced accuracy 0.5174, recall 0.9786, specificity 0.0563, ROC-AUC 0.5321, runs 40
+- inception_spectrogram + time_shift: F1 0.7652 +/- 0.0313, accuracy 0.6273, balanced accuracy 0.5022, recall 0.9607, specificity 0.0437, ROC-AUC 0.4848, runs 40
+- inception_spectrogram + time_mask: F1 0.7646 +/- 0.0286, accuracy 0.6227, balanced accuracy 0.4933, recall 0.9679, specificity 0.0187, ROC-AUC 0.4875, runs 40
+- vgg_spectrogram + no_aug: F1 0.7596 +/- 0.0697, accuracy 0.6250, balanced accuracy 0.5004, recall 0.9571, specificity 0.0437, ROC-AUC 0.6536, runs 40
+- vgg_spectrogram + time_shift: F1 0.7573 +/- 0.0706, accuracy 0.6227, balanced accuracy 0.5000, recall 0.9500, specificity 0.0500, ROC-AUC 0.4893, runs 40
+- resnet_spectrogram + time_stretch: F1 0.7530 +/- 0.0512, accuracy 0.6091, balanced accuracy 0.4826, recall 0.9464, specificity 0.0187, ROC-AUC 0.5116, runs 40
+- resnet_spectrogram + time_mask: F1 0.7511 +/- 0.0569, accuracy 0.6205, balanced accuracy 0.5103, recall 0.9143, specificity 0.1062, ROC-AUC 0.4893, runs 40
+- resnet_spectrogram + no_aug: F1 0.7254 +/- 0.0975, accuracy 0.6136, balanced accuracy 0.5210, recall 0.8607, specificity 0.1812, ROC-AUC 0.6214, runs 40
+- inception_spectrogram + time_stretch: F1 0.7185 +/- 0.1276, accuracy 0.6023, balanced accuracy 0.4973, recall 0.8821, specificity 0.1125, ROC-AUC 0.4732, runs 40
+- vgg_spectrogram + time_mask: F1 0.7143 +/- 0.1087, accuracy 0.5886, balanced accuracy 0.4839, recall 0.8679, specificity 0.1000, ROC-AUC 0.4982, runs 40
+- resnet_spectrogram + time_shift: F1 0.7124 +/- 0.1129, accuracy 0.5955, balanced accuracy 0.5000, recall 0.8500, specificity 0.1500, ROC-AUC 0.5018, runs 40
+- vgg_spectrogram + time_stretch: F1 0.6880 +/- 0.1359, accuracy 0.5614, balanced accuracy 0.4625, recall 0.8250, specificity 0.1000, ROC-AUC 0.5054, runs 40
+
+Architecture average
+- inception_spectrogram: mean F1 0.7563, runs 160
+- resnet_spectrogram: mean F1 0.7355, runs 160
+- vgg_spectrogram: mean F1 0.7298, runs 160
+
+Augmentation average
+- no_aug: mean F1 0.7540, runs 120
+- time_mask: mean F1 0.7433, runs 120
+- time_shift: mean F1 0.7450, runs 120
+- time_stretch: mean F1 0.7198, runs 120
+
+Simple conclusion
+- Best setup in this test: inception_spectrogram + no_aug.
+- This is a cross-validation result, not a final unseen-test result.
+- Compare this to the current best peak-centered MLP before deciding to use it.

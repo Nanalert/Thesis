@@ -1,0 +1,165 @@
+DATASET EXPLAINED (Very Simple Version)
+
+What is this data about?
+
+This is a collection of "ground shake" recordings (seismic signals) made during experiments.
+People were testing if they can find a buried mine copy (mine imitator / mine simulator) by sending shaking waves through soil and listening to the echo.
+
+Think of it like this:
+- You tap the ground
+- The ground shakes
+- Some shake bounces back
+- Sensors listen
+- We study the recorded shake to see if something hidden is there
+
+Why was this data collected?
+
+The goal was to check if hidden anti-vehicle mines can be detected using surface ground waves (Rayleigh waves) in a certain frequency range (about 70-180 Hz in the study focus).
+
+In kid words:
+- "Can we hear a hidden object under the dirt by making the dirt wiggle?"
+
+Where and when was it collected?
+
+- Place: Ukraine
+- Time: 10 July 2025 to 26 August 2025
+- Creator: LLC SafeLine
+
+What is inside the folder?
+
+Inside `data/data_play` you will find:
+- `README.txt` -> the official description of experiments and data dictionary
+- `Data Sets/` -> many CSV files (recordings)
+- Subfolders like `EXP-2025-07-17`, `EXP-2025-08-10`, etc. -> each is an experiment day/group
+
+What is one CSV file?
+
+One CSV file is one recording session (one run / trial).
+Each row is one moment in time (sample).
+Each column is one sensor direction channel.
+
+Important:
+- The CSV separator is semicolon `;` (not comma)
+- The CSV files now have header names (column names)
+
+What are the columns?
+
+There are 12 columns in each CSV.
+They come from 3 sensors, and each sensor has 4 directions.
+
+Sensors:
+- Sensor 3 (far) -> far from the emitter
+- Sensor 2 (middle) -> middle position
+- Sensor 1 (near) -> near the emitter
+
+Directions for each sensor:
+- X
+- Y1
+- Y2
+- Z (vertical)
+
+So the 12 columns are:
+- Sensor 3 (far), X
+- Sensor 3 (far), Y1
+- Sensor 3 (far), Y2
+- Sensor 3 (far), Z
+- Sensor 2 (middle), X
+- Sensor 2 (middle), Y1
+- Sensor 2 (middle), Y2
+- Sensor 2 (middle), Z
+- Sensor 1 (near), X
+- Sensor 1 (near), Y1
+- Sensor 1 (near), Y2
+- Sensor 1 (near), Z
+
+What do the numbers mean?
+
+Each number is a measured signal value (amplitude) from a sensor channel.
+In simple words:
+- Bigger number (positive or negative) -> stronger shake at that moment
+- Small number near zero -> weaker shake at that moment
+
+Important note from the README:
+- For the vertical channel Z, a positive value means the sensor moved downward when the wave front arrived.
+
+What kinds of experiments are included?
+
+The dataset includes different experiment types, for example:
+- Ambient ground noise (background noise / seismic noise)
+- Wave speed measurements (wave velocity)
+- Frequency tests (different excitation frequencies)
+- Emitter energy tests (energy level / amplitude tests)
+- Direction tests (azimuth / directionality)
+- Mine-imitator detection tests (echo signal detection)
+- Metal core drop tests (impact source experiments)
+
+What do file names mean?
+
+Example: `25.07.30-12.csv`
+- `25` -> year 2025
+- `07` -> month July
+- `30` -> day 30
+- `12` -> run number on that day (trial index)
+
+What do experiment folder names mean?
+
+Example: `EXP-2025-07-30`
+- This groups files from one experiment date (or experiment set for that date)
+
+Words you will see in the README (simple meaning first)
+
+- Frequency [Hz]: how fast the shaking repeats
+- Amplitude [signal amplitude]: how strong the sent shaking is
+- Phase [phase offset]: where in the wave cycle the signal starts
+- Offset [DC offset / signal offset]: baseline shift from zero
+- L1, L2, L3, L4 [geometry distances]: distances between source, sensors, and mine imitator
+- N [number of geoacoustic sources]: how many emitters were used
+- C [cycle count]: how many wave cycles were sent
+- H [drop height]: height used in metal core drop tests
+- M [mine simulator / mine imitator]: whether the mine copy object is present
+- V [angle / azimuth]: sensor angle relative to emitter
+
+What are you about to do in EDA?
+
+EDA means "look around the data first" (Exploratory Data Analysis).
+In kid words:
+- Before solving a puzzle, first dump all pieces on the table and look at them.
+
+Useful first things to check:
+- How many files are there?
+- How many rows does each file have?
+- Are there missing values? [NaN]
+- Which channels have strong signals? [RMS / standard deviation]
+- Which files look very noisy or very active?
+- Do channels move together? [correlation]
+- How do recordings change across experiment folders?
+
+Very important things to remember (to avoid confusion)
+
+- Rows are samples, not separate experiments.
+- One CSV file = one recording run.
+- You may not have a direct time column in the CSV, so row index is often used as sample order.
+- Different files can represent very different conditions (noise only, mine imitator present, different distances, different frequencies).
+- The README has experiment descriptions, but not every condition is already turned into machine-readable columns. You may need to map file names to README notes if you want deeper analysis.
+
+A good beginner workflow (simple plan)
+
+1. Pick one file and plot all 12 channels.
+2. Check summary stats (mean, std, min, max, RMS).
+3. Compare near/middle/far sensors.
+4. Compare a few files from the same experiment folder.
+5. Compare files from different experiment folders.
+6. Later: connect file names to README conditions (frequency, distances, mine/no-mine).
+
+What success looks like (for this stage)
+
+At the EDA stage, success is NOT "build a final detector".
+Success is:
+- understanding the shape of the data
+- knowing what each file/column means
+- spotting useful patterns and weird cases
+- preparing for better analysis later (features / modeling)
+
+If you want, the next helpful text file can be:
+- a "data analysis checklist" for your thesis,
+- or a "README-to-table mapping guide" (how to convert README experiment notes into structured metadata).

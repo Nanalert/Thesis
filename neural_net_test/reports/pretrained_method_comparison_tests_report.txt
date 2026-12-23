@@ -1,0 +1,75 @@
+Pretrained Method Comparison Tests
+
+Purpose
+- Test 5 pretrained methods using the same classifier settings as the previous pretrained-transfer test.
+- Main comparison uses fixed threshold 0.5.
+
+Test Setup
+- 4 classifier/input settings.
+- 5 pretraining methods.
+- 4-fold cross validation.
+- 10 summary rows per fold: 5 same seed + 5 different seeds.
+- Same-seed repeats are deterministic, so repeated same-seed rows reuse the first same-seed output to avoid retraining identical runs.
+- Different-seed runs are trained normally.
+- Pretraining used only fold train labeled files + train_unlabeled files.
+- Validation/test files were not used in pretraining.
+
+Pretraining Methods Tested
+- contrastive: learns similar views of the same file to be close.
+- masked_autoencoder: hides a time section and reconstructs the original signal.
+- denoising_autoencoder: adds noise and reconstructs the clean signal.
+- channel_mask_reconstruction: hides channels and reconstructs the original signal.
+- multitask: combines denoising, masking, and contrastive loss.
+
+Best Overall Result
+- Best pretrained method: derivative_peak_top4_remove_sensor3 + contrastive.
+- Fixed F1: 0.9545
+- Accuracy: 0.9364
+- Balanced accuracy: 0.9165
+- Specificity: 0.8438
+- Recall: 0.9893
+
+Important Comparison
+- Best direct supervised model is still higher: fixed F1 0.9607.
+- So these pretrained methods did not beat the best direct supervised model.
+- Best pretrained result is close, but not better.
+
+Ranking By Fixed F1
+1. pretrained_derivative_peak_top4_remove_sensor3 + contrastive: F1 0.9545, accuracy 0.9364, balanced accuracy 0.9165, specificity 0.8438, recall 0.9893
+2. pretrained_derivative_peak_top4_remove_sensor3 + multitask: F1 0.9409, accuracy 0.9205, balanced accuracy 0.9040, specificity 0.8438, recall 0.9643
+3. pretrained_derivative_peak_top4_remove_sensor3 + masked_autoencoder: F1 0.9378, accuracy 0.9136, balanced accuracy 0.8853, specificity 0.7812, recall 0.9893
+4. pretrained_peak_top4_inception_raw + contrastive: F1 0.9340, accuracy 0.9136, balanced accuracy 0.9027, specificity 0.8625, recall 0.9429
+5. pretrained_derivative_peak_top4_remove_sensor3 + channel_mask_reconstruction: F1 0.9214, accuracy 0.8909, balanced accuracy 0.8580, specificity 0.7375, recall 0.9786
+6. pretrained_multiview_raw_derivative_energy_top4 + multitask: F1 0.9213, accuracy 0.8955, balanced accuracy 0.8763, specificity 0.8063, recall 0.9464
+7. pretrained_derivative_peak_top4_remove_sensor3 + denoising_autoencoder: F1 0.9204, accuracy 0.8955, balanced accuracy 0.8750, specificity 0.8000, recall 0.9500
+8. pretrained_peak_top4_inception_raw + channel_mask_reconstruction: F1 0.9187, accuracy 0.8955, balanced accuracy 0.8790, specificity 0.8187, recall 0.9393
+9. pretrained_multiview_raw_derivative_top4 + multitask: F1 0.9145, accuracy 0.8795, balanced accuracy 0.8491, specificity 0.7375, recall 0.9607
+10. pretrained_peak_top4_inception_raw + multitask: F1 0.9130, accuracy 0.8864, balanced accuracy 0.8665, specificity 0.7937, recall 0.9393
+11. pretrained_multiview_raw_derivative_top4 + masked_autoencoder: F1 0.9115, accuracy 0.8773, balanced accuracy 0.8473, specificity 0.7375, recall 0.9571
+12. pretrained_multiview_raw_derivative_energy_top4 + contrastive: F1 0.9109, accuracy 0.8886, balanced accuracy 0.8830, specificity 0.8625, recall 0.9036
+13. pretrained_peak_top4_inception_raw + masked_autoencoder: F1 0.9107, accuracy 0.8750, balanced accuracy 0.8429, specificity 0.7250, recall 0.9607
+14. pretrained_multiview_raw_derivative_top4 + contrastive: F1 0.9083, accuracy 0.8795, balanced accuracy 0.8665, specificity 0.8187, recall 0.9143
+15. pretrained_multiview_raw_derivative_top4 + channel_mask_reconstruction: F1 0.9018, accuracy 0.8682, balanced accuracy 0.8429, specificity 0.7500, recall 0.9357
+16. pretrained_multiview_raw_derivative_energy_top4 + denoising_autoencoder: F1 0.9017, accuracy 0.8682, balanced accuracy 0.8442, specificity 0.7562, recall 0.9321
+17. pretrained_multiview_raw_derivative_energy_top4 + masked_autoencoder: F1 0.9014, accuracy 0.8636, balanced accuracy 0.8339, specificity 0.7250, recall 0.9429
+18. pretrained_multiview_raw_derivative_top4 + denoising_autoencoder: F1 0.8921, accuracy 0.8568, balanced accuracy 0.8339, specificity 0.7500, recall 0.9179
+19. pretrained_peak_top4_inception_raw + denoising_autoencoder: F1 0.8845, accuracy 0.8455, balanced accuracy 0.8210, specificity 0.7312, recall 0.9107
+20. pretrained_multiview_raw_derivative_energy_top4 + channel_mask_reconstruction: F1 0.8828, accuracy 0.8386, balanced accuracy 0.7996, specificity 0.6562, recall 0.9429
+
+Average By Pretraining Method
+- contrastive: mean fixed F1 0.9269, rows 160
+- multitask: mean fixed F1 0.9224, rows 160
+- masked_autoencoder: mean fixed F1 0.9154, rows 160
+- channel_mask_reconstruction: mean fixed F1 0.9062, rows 160
+- denoising_autoencoder: mean fixed F1 0.8997, rows 160
+
+Main Finding
+- Contrastive pretraining is still the best pretrained method for this data.
+- Multi-task pretraining helped some settings, but it did not become the best.
+- Masked autoencoder and denoising autoencoder were useful to test, but did not improve the final best result.
+- Channel-mask reconstruction often reduced specificity, so it is risky for this binary classification task.
+
+Saved Output
+- Summary JSON: neural_net_test/27_pretrained_method_comparison_tests/summary.json
+- Script: neural_net_test/scripts/run_pretrained_method_comparison_tests.py
+- Report: neural_net_test/reports/pretrained_method_comparison_tests_report.txt

@@ -1,0 +1,1020 @@
+THESIS PIPELINE EXPLAINED (THAI)
+
+1. เป้าหมายของโปรเจกต์
+
+โปรเจกต์นี้ศึกษาการทำ file-level classification ของไฟล์สัญญาณจากเซนเซอร์
+เป้าหมายเป็นแบบ binary classification:
+- class 1 = มี mine simulator อยู่ใน setup ของ run นั้น
+- class 0 = ไม่มี mine simulator
+
+จุดสำคัญของวิทยานิพนธ์นี้ไม่ใช่แค่ “ทำโมเดลให้ได้คะแนนดี”
+แต่คือการสร้าง pipeline ที่อธิบายได้ ชัดเจน และมีเหตุผลรองรับทุกขั้นตอน โดยเฉพาะเมื่อข้อมูล label มีน้อย
+
+
+2. สถานการณ์ของข้อมูล
+
+ข้อมูลทั้งหมดมี 128 ไฟล์
+ในจำนวนนี้มี 44 ไฟล์ที่ใช้เป็น trusted labeled data สำหรับงาน classification หลัก
+อีก 84 ไฟล์ถือเป็น unlabeled สำหรับ task นี้
+
+จำนวน class ใน labeled set:
+- label 1: 28 ไฟล์
+- label 0: 16 ไฟล์
+
+ความหมายเชิงปฏิบัติ:
+- 1 CSV file = 1 sample
+- แต่ละไฟล์มี 12 channels
+- label ผูกกับทั้งไฟล์ ไม่ได้ผูกกับแต่ละ row
+
+เพราะ labeled data มีน้อยมาก การทำงานทั้งหมดจึงต้องระวังเรื่อง:
+- overfitting
+- การเปรียบเทียบไม่ยุติธรรม
+- ความไม่เสถียรจาก val/test set ที่เล็กมาก
+
+นี่คือเหตุผลที่ cross-validation และ controlled experiment สำคัญมากในงานนี้
+
+
+3. โมเดลเรียนรู้อะไร
+
+โมเดลสุดท้ายไม่ได้อ่าน raw row ทั้งไฟล์แบบ deep sequence-to-label ตรง ๆ
+แต่เราแปลงแต่ละไฟล์ให้เป็น feature vector ก่อน
+แล้วโมเดลเรียนรู้ mapping:
+- input = features ที่สกัดจากไฟล์
+- output = class 0 หรือ class 1
+
+ยังถือว่าเป็น machine learning classification เหมือนเดิม
+เพียงแต่ representation ของข้อมูลถูกสรุปออกมาเป็น features ก่อนเข้าโมเดล
+
+เหตุผลที่เลือกทางนี้:
+- labeled data มีน้อย
+- feature-based models เปรียบเทียบกันได้ง่ายและยุติธรรม
+- classical models มักทำงานได้ดีเมื่อข้อมูลเล็ก
+- เหมาะกับงาน bachelor thesis เพราะอธิบายได้ชัด
+
+
+4. ตอนนี้เราจัดการข้อมูลอย่างไร
+
+logic หลักตอนนี้คือ:
+- ใช้ทั้งไฟล์เป็นหนึ่ง sample
+- เลือก channels ที่ต้องการจากไฟล์
+- สกัด features จาก channels ที่เลือก
+- normalize features
+- train/evaluate ด้วย 4-fold cross-validation
+
+เหตุผลที่ใช้ file-level:
+- label อยู่ระดับไฟล์
+- ทำให้ unit ของ prediction ตรงกับ unit ของ label
+- ลดการตีความ row-level ที่อาจไม่ตรงกับโจทย์จริง
+
+
+5. ทำไมต้องใช้ 4-fold cross-validation
+
+ถ้าใช้แค่ split เดียว train/val/test ผลอาจขึ้นกับโชคของ split มากเกินไป
+4-fold cross-validation ช่วยให้:
+- ใช้ labeled data ได้คุ้มขึ้น
+- ประเมินผลได้เสถียรกว่า
+- ลดโอกาสที่ผลจะถูกครอบด้วย fold ที่ง่ายหรือยากผิดปกติ
+
+วิธีคิดง่าย ๆ:
+- แบ่ง labeled data ออกเป็น 4 ส่วน
+- แต่ละส่วนได้เป็น test 1 ครั้ง
+- ผลสุดท้ายใช้ค่าเฉลี่ยของทุก fold
+
+สิ่งนี้ไม่ได้ทำให้ปัญหาหายหมด
+แต่ทำให้ผลน่าเชื่อถือกว่าการใช้ split เดียวมาก
+
+
+6. Normalization
+
+Normalization ที่เคยทดสอบ:
+- z-score standardization
+- min-max scaling
+
+เหตุผลที่เลือก normalization methods เหล่านี้:
+
+1. Z-score normalization
+มันคืออะไร:
+- การ scale features ด้วย mean และ standard deviation ของ training fold
+ไอเดียหลัก:
+- ทำให้ features อยู่บนสเกลที่เทียบกันได้ง่ายขึ้นรอบค่า 0
+ภาพง่าย ๆ สำหรับเด็ก:
+- เหมือนเปลี่ยนไม้บรรทัดหลายแบบให้วัดกันในวิธีที่คล้ายกัน
+เหตุผลที่เลือก:
+- เป็น feature scaling baseline ที่มาตรฐานและเชื่อถือได้
+- หลายโมเดลได้ประโยชน์เมื่อ features ถูก center และ scale อย่างสม่ำเสมอ
+
+2. Min-max scaling
+มันคืออะไร:
+- การ scale features ให้อยู่ในช่วงค่าที่กำหนด
+ไอเดียหลัก:
+- บีบ features ต่างขนาดให้ไปอยู่ในกล่องเดียวกัน
+ภาพง่าย ๆ สำหรับเด็ก:
+- เหมือนย่อรูปใหญ่และรูปเล็กให้พอดีหน้ากระดาษเดียวกัน
+เหตุผลที่เลือก:
+- เป็นอีกทางเลือกมาตรฐานของการ scale ข้อมูล
+- ใช้ทดสอบว่า bounded scaling ให้ผลดีกว่า standardization หรือไม่
+
+วิธีที่ใช้เป็นหลักใน pipeline ปัจจุบันคือ z-score
+
+เหตุผลที่เลือก z-score เป็นหลัก:
+- เป็น baseline ที่แข็งแรงสำหรับ feature-based models
+- ทำให้ features ถูก scale อย่างสม่ำเสมอ
+- ใช้งานได้เสถียรในหลายการทดลอง
+- อธิบายและทำซ้ำได้ง่าย
+
+กฎสำคัญ:
+- fit scaler จาก training data ของ fold นั้นเท่านั้น
+- แล้วค่อยเอา scaler เดิมไปใช้กับ val/test
+
+เหตุผล:
+- ป้องกัน data leakage
+- ทำให้ evaluation ยุติธรรม
+
+7. เรื่อง label และข้อจำกัดของมัน
+
+label ในงานนี้ตีความแบบง่าย ๆ ได้ว่า:
+- class 1 = มี mine simulator อยู่ใน run setup
+- class 0 = ไม่มี mine simulator อยู่ใน run setup
+
+ข้อจำกัดสำคัญ:
+- label เป็นระดับไฟล์
+- ไม่บอกตำแหน่งแน่นอน
+- ไม่บอกจำนวน object
+- ไม่บอกว่า row ไหนคือจุดสำคัญที่สุด
+
+ดังนั้นโจทย์ของ thesis นี้คือ:
+- file-level binary detection / classification
+ไม่ใช่:
+- localization
+- counting
+- segmentation
+
+
+8. Baseline แรกเริ่ม
+
+baseline ตอนแรกใช้ simple whole-file summary features เช่น:
+- mean
+- std
+- min
+- max
+- RMS
+- absolute mean
+- absolute max
+- peak-to-peak
+
+เหตุผลที่เริ่มแบบนี้:
+- ต้องมี baseline ง่ายก่อน
+- debug ง่าย
+- ใช้เป็นจุดอ้างอิงสำหรับ improvement ภายหลัง
+
+baseline สำคัญมาก เพราะทุกการเปลี่ยนแปลงภายหลังต้องมีสิ่งให้เทียบ
+
+
+9. การทดสอบ augmentation
+
+มีการทดสอบ augmentation แบบแยกทีละวิธี ไม่ได้ผสมกัน
+
+เหตุผลที่ต้องมี section นี้:
+- labeled data มีน้อย
+- augmentation เป็นวิธีมาตรฐานที่ควรลอง
+- อยากรู้ว่าการเพิ่ม variation แบบเทียมจะช่วยหรือไม่
+
+Augmentation methods และเหตุผลที่เลือก:
+
+1. Gaussian noise
+มันคืออะไร:
+- การเติมความรบกวนแบบสุ่มเล็กน้อยลงในข้อมูล
+ไอเดียหลัก:
+- สอนให้โมเดลไม่ตกใจเมื่อสัญญาณมีความรกเล็กน้อย
+ภาพง่าย ๆ สำหรับเด็ก:
+- เหมือนฟังคำเดิม แต่มีเสียงพัดลมดังอยู่ในห้อง
+เหตุผลที่เลือก:
+- ข้อมูลจากเซนเซอร์จริงมักมี noise
+- การเติม noise เล็กน้อยเป็นการทดสอบความทนทานของโมเดลแบบมาตรฐาน
+- ถ้าผลดีขึ้น อาจแปลว่าโมเดลเรียนรู้ decision boundary ที่ทนต่อ noise ได้ดีขึ้น
+วิธีที่ทำ:
+- เติม random noise ขนาดเล็กใน training data เท่านั้น
+- validation และ test data คงเดิม
+
+2. Amplitude scaling
+มันคืออะไร:
+- ทำให้สัญญาณเดิมแรงขึ้นหรืออ่อนลงเล็กน้อย
+ไอเดียหลัก:
+- สอนให้โมเดลสนใจรูปแบบมากกว่าความดังเป๊ะ ๆ
+ภาพง่าย ๆ สำหรับเด็ก:
+- เหมือนตบมือจังหวะเดิม แต่ครั้งหนึ่งเบา ครั้งหนึ่งดัง
+เหตุผลที่เลือก:
+- ความแรงของสัญญาณอาจเปลี่ยนได้ระหว่างไฟล์หรือสภาวะการวัด
+- วิธีนี้ใช้ทดสอบว่าโมเดลยังคงเสถียรไหมถ้า pattern เดิมแรงขึ้นหรือลดลงเล็กน้อย
+วิธีที่ทำ:
+- คูณ training samples ด้วย scale factor แบบสุ่มเล็กน้อย
+- label เดิมยังคงเดิม
+
+3. Time shift
+มันคืออะไร:
+- เลื่อนสัญญาณให้เกิดเร็วขึ้นหรือช้าลงเล็กน้อย
+ไอเดียหลัก:
+- สอนให้โมเดลรู้ว่า pattern เดิมยังเป็น pattern เดิม แม้จะเริ่มช้าลงนิดหน่อย
+ภาพง่าย ๆ สำหรับเด็ก:
+- เหมือนเปิดเพลงเดิมช้ากว่าเดิมหนึ่งวินาที แต่ก็ยังเป็นเพลงเดิม
+เหตุผลที่เลือก:
+- event ที่คล้ายกันอาจเกิดเร็วหรือช้ากว่าเดิมเล็กน้อยในแต่ละไฟล์
+- วิธีนี้ใช้ทดสอบว่า classifier รับมือกับ timing misalignment เล็กน้อยได้ไหม
+วิธีที่ทำ:
+- เลื่อน training signal ไปทางซ้ายหรือขวาเล็กน้อย
+- ส่วนที่ว่างถูกเติมแบบง่าย ๆ
+
+4. Channel masking
+มันคืออะไร:
+- ซ่อนบาง channel ระหว่าง training
+ไอเดียหลัก:
+- ไม่ให้โมเดลพึ่ง channel เดียวมากเกินไป
+ภาพง่าย ๆ สำหรับเด็ก:
+- เหมือนต่อจิ๊กซอว์ทั้งที่มีบางชิ้นถูกเอาผ้าคลุมไว้
+เหตุผลที่เลือก:
+- บาง channel อาจอ่อน noisy หรือมีประโยชน์น้อยชั่วคราว
+- วิธีนี้ใช้ทดสอบว่าโมเดลพึ่ง channel เดียวมากเกินไปหรือไม่
+วิธีที่ทำ:
+- ซ่อนหรือ zero บาง channels ใน training samples
+- จากนั้นให้โมเดลเรียนรู้จาก channels ที่เหลือ
+
+5. Time stretch
+มันคืออะไร:
+- ทำให้สัญญาณช้าลงหรือเร็วขึ้นเล็กน้อย
+ไอเดียหลัก:
+- สอนให้โมเดลรู้ว่า pattern เดิมอาจเกิดในความเร็วต่างกันนิดหน่อย
+ภาพง่าย ๆ สำหรับเด็ก:
+- เหมือนพูดคำเดิมแบบช้า ๆ และแบบเร็ว ๆ
+เหตุผลที่เลือก:
+- รูปแบบสัญญาณที่คล้ายกันอาจเกิดใน temporal rate ที่ต่างกันเล็กน้อย
+- วิธีนี้ใช้ทดสอบว่าโมเดลได้ประโยชน์ไหมจากการเปลี่ยน time scale เล็กน้อย
+วิธีที่ทำ:
+- ยืดหรือบีบ training signal เล็กน้อยตามเวลา
+- แล้วปรับกลับให้เข้ารูป input ที่ต้องใช้
+
+6. Mixup on features
+มันคืออะไร:
+- การผสมตัวอย่างสองตัวเข้าด้วยกัน
+ไอเดียหลัก:
+- ทำให้โมเดลเรียนรู้ขอบเขตที่ smooth มากกว่าจำตัวอย่างเดิมตรง ๆ
+ภาพง่าย ๆ สำหรับเด็ก:
+- เหมือนผสมสีน้ำเงินกับสีแดงแล้วเรียนรู้ว่าสีม่วงหน้าตาเป็นอย่างไร
+เหตุผลที่เลือก:
+- mixup เป็นแนวคิด regularization ที่ใช้บ่อยเมื่อข้อมูลน้อย
+- ใช้ทดสอบว่าการผสม sample ช่วยทำให้ decision boundary smooth ขึ้นและลด overfitting ได้ไหม
+วิธีที่ทำ:
+- นำ feature vectors ของสองตัวอย่างมาผสมกันแบบ weighted average
+- labels ถูกผสมในสัดส่วนเดียวกัน
+
+สิ่งที่ได้เรียนรู้:
+- augmentation ไม่มีวิธีไหนชนะ baseline แบบชัดเจน
+- บางวิธีใกล้เคียง แต่ยังไม่ใช่ทิศทางที่ดีที่สุด
+
+ผลต่อ pipeline สุดท้าย:
+- augmentation ไม่ได้ถูกเก็บเป็นแกนหลักของ best pipeline
+- ไม่ได้แปลว่า augmentation แย่เสมอ
+- แปลแค่ว่าใน dataset และ setup นี้ มันยังไม่แสดงประโยชน์ชัดพอ
+
+10. การทดสอบ feature family
+
+อีก stage สำคัญคือการทดสอบ feature engineering
+สิ่งที่ลองหลัก ๆ คือ:
+- basic time features
+- enhanced time features
+- frequency features
+- hybrid features
+- rich frequency features
+- pairwise rich features
+
+เหตุผล:
+- จากผลก่อนหน้า ดูเหมือนว่าการ represent ข้อมูลอาจสำคัญกว่า augmentation
+- features แบบง่ายอาจสูญเสียข้อมูลสำคัญไปมาก
+- งานสัญญาณมักได้ประโยชน์จากข้อมูลใน frequency domain
+
+เหตุผลที่เลือกแต่ละ feature family:
+
+1. Basic time features
+มันคืออะไร:
+- ตัวเลขสรุปง่าย ๆ ที่วัดจากสัญญาณตามเวลา
+ไอเดียหลัก:
+- สรุปทั้งไฟล์ให้เหลือค่าที่เข้าใจง่ายแทนการใช้ทุกแถวตรง ๆ
+ภาพง่าย ๆ สำหรับเด็ก:
+- เหมือนเล่าว่าการนั่งรถของเล่นครั้งหนึ่ง “เร็ว ยาว ดัง และกระแทก” แทนการเล่าทุกวินาที
+เหตุผลที่เลือก:
+- เป็น baseline ที่ง่ายและอธิบายได้
+- ใช้เป็นจุดอ้างอิงก่อนทำ feature engineering ที่ซับซ้อนขึ้น
+- ช่วยตอบว่าจำเป็นต้องใช้ feature ที่ซับซ้อนหรือไม่
+วิธีที่ทำ:
+- ลดทั้งไฟล์ให้เป็น summary numbers ต่อ selected channel
+- ตัวอย่างเช่น mean, std, min, max, RMS และ peak-to-peak
+
+2. Enhanced time features
+มันคืออะไร:
+- ชุดตัวเลข time-based ที่ละเอียดกว่าแบบ basic
+ไอเดียหลัก:
+- อธิบายสัญญาณในมุมเวลาให้ลึกขึ้น
+ภาพง่าย ๆ สำหรับเด็ก:
+- เหมือนเล่านิทานว่าไม่ใช่แค่ยาว แต่ยังมีช่วงที่ดังขึ้น เบาลง ใหญ่ขึ้น เล็กลง
+เหตุผลที่เลือก:
+- basic summaries อาจอ่อนเกินไป
+- วิธีนี้ใช้ทดสอบว่า time-domain statistics ที่ richer ขึ้นเพียงพอไหมโดยยังไม่ต้องไปใช้ frequency domain
+วิธีที่ทำ:
+- เพิ่มสถิติใน time domain ให้มากขึ้นจาก basic version
+- จุดหมายคืออธิบายรูปร่างสัญญาณให้ละเอียดขึ้นโดยยังไม่ใช้ FFT features
+
+3. Frequency features
+มันคืออะไร:
+- features ที่ดูว่าสัญญาณมีความถี่แบบไหนอยู่ข้างในบ้าง
+ไอเดียหลัก:
+- มองสัญญาณเป็นการผสมกันของการสั่นช้าและการสั่นเร็ว
+ภาพง่าย ๆ สำหรับเด็ก:
+- เหมือนฟังเพลงแล้วบอกว่ามีเสียงกลอง ระฆัง หรือเสียงฮัมมากแค่ไหน
+เหตุผลที่เลือก:
+- ข้อมูลเป็นสัญญาณ จึงมีโอกาสที่ frequency structure จะมีข้อมูลสำคัญต่อ class
+- งาน signal classification หลายงานได้ประโยชน์จาก spectral information
+- วิธีนี้ใช้ทดสอบว่า frequency-domain summaries ดีกว่า time-domain only หรือไม่
+วิธีที่ทำ:
+- แปลง selected channel ไปยัง frequency domain
+- แล้วสกัด summary values จาก spectrum แทนการใช้ raw time signal อย่างเดียว
+
+4. Hybrid features
+มันคืออะไร:
+- การรวม time features กับ frequency features
+ไอเดียหลัก:
+- ใช้สองมุมมองของสัญญาณพร้อมกัน
+ภาพง่าย ๆ สำหรับเด็ก:
+- เหมือนบอกลักษณะเค้กทั้งจากรูปร่างและรสชาติ
+เหตุผลที่เลือก:
+- time และ frequency อาจเก็บข้อมูลคนละมุมของสัญญาณ
+- วิธีนี้ใช้ทดสอบว่าการรวมสอง domain ดีกว่าใช้ domain เดียวหรือไม่
+วิธีที่ทำ:
+- สกัด time-domain features และ frequency-domain features แยกกัน
+- แล้วรวมเป็น feature vector เดียวต่อไฟล์
+
+5. Rich frequency features
+มันคืออะไร:
+- frequency features ที่ละเอียดขึ้นกว่าเดิม
+ไอเดียหลัก:
+- เก็บรายละเอียดของ spectrum มากขึ้น
+ภาพง่าย ๆ สำหรับเด็ก:
+- เหมือนวาดรูปโดยมีสีให้ใช้มากกว่าเดิม
+เหตุผลที่เลือก:
+- simple frequency summaries อาจยังหยาบเกินไป
+- ใช้ทดสอบว่า frequency information ที่ละเอียดขึ้นช่วยแยก class ได้ดีขึ้นหรือไม่
+วิธีที่ทำ:
+- เพิ่มจำนวน frequency-based summary values ให้มากขึ้น
+- ทำให้ spectral description ละเอียดกว่า basic frequency version
+
+6. Pairwise rich features
+มันคืออะไร:
+- rich frequency features บวกกับข้อมูลว่าช่องสองช่องขยับไปด้วยกันอย่างไร
+ไอเดียหลัก:
+- ดูไม่ใช่แค่แต่ละ channel แต่ดูความสัมพันธ์ระหว่างคู่ channel ด้วย
+ภาพง่าย ๆ สำหรับเด็ก:
+- เหมือนดูนักเต้นสองคน ไม่ได้ดูทีละคนอย่างเดียว แต่ดูว่าเต้นเข้ากันไหม
+เหตุผลที่เลือก:
+- channels อาจสำคัญไม่ใช่แค่รายตัว แต่รวมถึงความสัมพันธ์ระหว่างกัน
+- วิธีนี้ใช้ทดสอบว่า channel-to-channel interaction information เพิ่มประโยชน์หรือไม่
+วิธีที่ทำ:
+- เก็บ rich frequency features ไว้เหมือนเดิม
+- แล้วเพิ่ม features ที่อธิบายความสัมพันธ์ระหว่างคู่ channel
+
+สิ่งที่พบ:
+- frequency-based handling ให้ผลดีกว่าทิศทางง่าย ๆ เดิม
+- rich frequency และ pairwise rich กลายเป็นทิศทางหลักของ final-model search
+
+เหตุผลที่เลือก frequency-related features ไปต่อ:
+- ให้ผลดีที่สุดใน controlled feature stages
+- ยังอธิบายได้ง่ายพอสำหรับ thesis
+- เข้ากับธรรมชาติของสัญญาณแบบ oscillatory มากกว่าการใช้ time summary เพียงอย่างเดียว
+
+11. การตรวจสอบคุณภาพข้อมูลและ diagnostics
+
+มี stage แยกสำหรับดู:
+- data quality / possible outlier
+- split balance
+- channel ranking
+- channel-count ablation
+
+เหตุผล:
+- ถ้าข้อมูลเล็ก ไฟล์แปลก ๆ 1 ไฟล์อาจกระทบผลมาก
+- channels อาจไม่ได้มีประโยชน์เท่ากัน
+- ถ้า fold ไม่สมดุล การเปรียบเทียบจะไม่น่าเชื่อถือ
+
+เหตุผลที่เลือกแต่ละ diagnostic method:
+
+1. Outlier check
+มันคืออะไร:
+- การหาไฟล์ที่ดูต่างจากไฟล์ส่วนใหญ่มาก
+ไอเดียหลัก:
+- หา sample แปลกที่อาจดึงโมเดลไปผิดทาง
+ภาพง่าย ๆ สำหรับเด็ก:
+- เหมือนเห็นแอปเปิลลูกหนึ่งในตะกร้าที่ใหญ่และเงากว่าลูกอื่นมาก
+เหตุผลที่เลือก:
+- ถ้า labeled data เล็ก ไฟล์แปลกเพียงไฟล์เดียวอาจกระทบผลมาก
+- การทดสอบนี้จำเป็นเพื่อดูว่าไฟล์ที่ผิดปกติรบกวน training หรือ evaluation หรือไม่
+
+2. Channel ranking
+มันคืออะไร:
+- การเรียง channel จากมีประโยชน์มากไปน้อย
+ไอเดียหลัก:
+- หาให้ได้ว่า channel ไหนช่วยแยก class ได้มากที่สุด
+ภาพง่าย ๆ สำหรับเด็ก:
+- เหมือนเรียงสีเทียนว่าสีไหนช่วยวาดรูปได้มากที่สุด
+เหตุผลที่เลือก:
+- ไม่ใช่ทุก channel จะ informative เท่ากัน
+- ranking ทำให้การเลือก top-N channels อิงหลักฐาน ไม่ใช่เดา
+
+3. Channel-count ablation
+มันคืออะไร:
+- การลองใช้ top 2, 4, 6, 8, 10 หรือ 12 channels แล้วดูผล
+ไอเดียหลัก:
+- หาให้ได้ว่าจริง ๆ แล้วควรใช้กี่ channels
+ภาพง่าย ๆ สำหรับเด็ก:
+- เหมือนลองสร้างของเล่นด้วยบล็อก 2 ก้อน 4 ก้อน 6 ก้อน หรือทุกก้อน
+เหตุผลที่เลือก:
+- หลังจากรู้ลำดับ channel แล้ว ต้องตอบต่อว่าควรเก็บกี่ channels
+- การทดสอบนี้จำเป็นเพื่ออธิบายว่าทำไม top 4, top 6 หรือ all 12 ถึงควรถูกเลือก
+
+4. Split check
+มันคืออะไร:
+- การตรวจว่า train, validation และ test folds ยุติธรรมหรือไม่
+ไอเดียหลัก:
+- ไม่ให้มี fold ไหนง่ายหรือยากเกินไปเมื่อเทียบกับอันอื่น
+ภาพง่าย ๆ สำหรับเด็ก:
+- เหมือนเช็กให้ทีมในเกมมีจำนวนคนใกล้เคียงกัน
+เหตุผลที่เลือก:
+- ถ้าแต่ละ fold ไม่สมดุล การเปรียบเทียบ experiment จะอ่อนลง
+- การตรวจ split structure ช่วยรองรับ claim ว่า evaluation ยุติธรรม
+
+stage นี้สำคัญไม่ใช่แค่เพื่อให้ accuracy ดีขึ้น
+แต่เพื่อให้ทุกการเลือกในภายหลังมีหลักฐานรองรับ
+
+12. การวิเคราะห์ outlier
+
+มีไฟล์หนึ่งที่พฤติกรรมแปลกกว่าปกติชัดเจน:
+- 25.07.30-13.csv
+
+เหตุผลที่ถือว่าเป็น possible outlier:
+- mean absolute amplitude สูงกว่าปกติมาก
+- variation โดยรวมสูงกว่าปกติ
+- อย่างน้อยหนึ่ง channel active มากผิดปกติ
+
+จากสถิติที่บันทึกไว้ ไฟล์นี้อยู่ไกลจาก pattern ปกติของ dataset ในหลายตัวชี้วัด
+
+ทำไมเรื่องนี้สำคัญ:
+- เมื่อ labeled data มีแค่ 44 ไฟล์ ไฟล์ที่ extreme เพียงไฟล์เดียวอาจดึง decision boundary ได้มาก
+- การทดลองแบบ drop outlier จึงเป็นสิ่งที่สมเหตุสมผล
+
+คำที่ควรใช้ใน thesis:
+- ไม่ควรเขียนว่าไฟล์นี้เสียแน่นอนหรือผิดแน่นอน
+- ควรเขียนว่าไฟล์นี้ “แสดงพฤติกรรมที่คล้าย possible outlier ภายใต้ diagnostic measures ที่ใช้”
+
+เหตุผลที่ keep outlier-removed variant ไว้ใน strong pipelines:
+- มีหลาย controlled experiments ที่การเอาไฟล์นี้ออกช่วยให้ผลดีขึ้น
+- จึงมีเหตุผลทางปฏิบัติให้เก็บ variant นี้ไว้ทดสอบต่อ
+
+
+13. การวิเคราะห์ channel
+
+มีการทดสอบ single-channel เพื่อจัดอันดับทั้ง 12 channels
+อันดับจาก strong ไป weak ในการวิเคราะห์นี้คือ:
+- 3
+- 8
+- 7
+- 10
+- 2
+- 11
+- 4
+- 12
+- 1
+- 5
+- 9
+- 6
+
+ทำไม channel ranking มีประโยชน์:
+- ช่วยให้การเลือกช่องมีหลักฐานรองรับ
+- ใช้เป็นพื้นฐานสำหรับ top-N experiments
+- ลดการเลือกแบบใช้ intuition อย่างเดียว
+
+ข้อจำกัดที่ต้องเขียนให้ตรง:
+- channel ที่อันดับต่ำกว่าไม่ได้แปลว่า useless ทุกกรณี
+- สิ่งที่พิสูจน์ได้คือ single-channel performance ของมันต่ำกว่าใน setup ที่ใช้
+
+คำที่ควรใช้:
+- lower observed single-channel performance
+ไม่ใช่:
+- bad channels ในทุกสถานการณ์
+
+
+14. ทำไมตอนนี้ top 4 channels สำคัญที่สุด
+
+ก่อนหน้านี้หลาย strong experiments ใช้ top 6 channels:
+- 3, 8, 7, 10, 2, 11
+
+ต่อมามีการทำ fair channel-count ablation โดย fix ทุกอย่างให้เหมือนเดิม:
+- same feature family
+- same model
+- same cross-validation
+- same normalization
+- same threshold tuning
+- same outlier policy
+
+เปลี่ยนแค่จำนวน top-ranked channels
+สิ่งที่ทดสอบ:
+- top 2
+- top 4
+- top 6
+- top 8
+- top 10
+- top 12
+
+ผลที่สังเกตได้:
+- top 2: f1 = 0.9141, acc = 0.8864
+- top 4: f1 = 0.9330, acc = 0.9091
+- top 6: f1 = 0.9310, acc = 0.9091
+- top 8: f1 = 0.9310, acc = 0.9091
+- top 10: f1 = 0.9284, acc = 0.9091
+- top 12: f1 = 0.9284, acc = 0.9091
+
+เหตุผลที่ top 4 ถูกเลือกเป็น preferred channel count ตอนนี้:
+- ให้ F1 สูงสุดใน controlled ablation
+- เพิ่ม channels หลัง top 4 แล้วไม่เห็นผลดีขึ้น
+- ทำให้ input เล็กลงและสะอาดขึ้น
+- มี justification แข็งแรงกว่า top 6 ภายใต้การเปรียบเทียบแบบยุติธรรม
+
+คำที่ควรใช้ใน thesis:
+- top 4 เป็น strongest observed channel count ใน controlled ablation นี้
+ไม่ใช่:
+- top 4 ดีที่สุดเสมอในทุก dataset ทุกโมเดล
+
+selected channels ปัจจุบันที่ prefer คือ:
+- 3, 8, 7, 10
+
+
+15. การทดสอบ preprocessing ด้วย seisproc
+
+มีการลอง preprocessing หลายแบบจาก toolbox ที่มากับข้อมูล เช่น:
+- detrending
+- bandpass filtering
+- detrend + bandpass
+- winsorize / clipping style preprocessing
+- smoothing
+
+เหตุผลที่ลอง preprocessing:
+- เป็นคำถามธรรมชาติว่าถ้าทำสัญญาณให้สะอาดก่อนจะช่วยไหม
+- toolbox ที่ให้มาดูเหมือนจะมี domain-relevant preprocessing methods
+
+เหตุผลที่เลือกแต่ละ preprocessing method:
+
+1. Detrending
+มันคืออะไร:
+- การลบแนวเอียงช้า ๆ ของสัญญาณออก
+ไอเดียหลัก:
+- เก็บรูปร่างของ event ไว้ แต่ลด drift ที่ช้าเกินไป
+ภาพง่าย ๆ สำหรับเด็ก:
+- เหมือนทำรูปที่เอียงให้ตรงก่อนดูภาพวาดบนรูปนั้น
+เหตุผลที่เลือก:
+- baseline drift แบบช้า ๆ อาจรบกวนรูปร่างของสัญญาณ
+- วิธีนี้ใช้ทดสอบว่าการตัด trend ออกช่วยให้ features โฟกัสกับ event pattern ได้ดีขึ้นหรือไม่
+
+2. Bandpass filtering
+มันคืออะไร:
+- การเก็บไว้เฉพาะช่วงความถี่ที่ต้องการ
+ไอเดียหลัก:
+- ลดส่วนที่ต่ำเกินไปหรือสูงเกินไปที่อาจไม่ช่วย
+ภาพง่าย ๆ สำหรับเด็ก:
+- เหมือนใช้ตะแกรงร่อนให้เหลือเฉพาะของขนาดที่ต้องการ
+เหตุผลที่เลือก:
+- พลังงานสัญญาณที่มีประโยชน์อาจอยู่ในช่วงความถี่บางช่วง
+- วิธีนี้ใช้ทดสอบว่าการตัดความถี่นอกช่วงออกช่วยให้ features ดีขึ้นหรือไม่
+
+3. Detrend + bandpass
+มันคืออะไร:
+- ทำ detrending ก่อน แล้วค่อยทำ bandpass filtering
+ไอเดียหลัก:
+- ทำความสะอาดสัญญาณสองขั้นก่อนสกัด features
+ภาพง่าย ๆ สำหรับเด็ก:
+- เหมือนเช็ดกระจกก่อน แล้วค่อยใส่แว่นเพื่อมองให้ชัดขึ้น
+เหตุผลที่เลือก:
+- สองวิธีนี้มักถูกใช้คู่กันใน signal processing
+- ใช้ทดสอบว่าการ cleanup ทั้ง baseline และ frequency พร้อมกันดีกว่าใช้วิธีเดียวหรือไม่
+
+4. Winsorize / clipping style preprocessing
+มันคืออะไร:
+- การจำกัดค่าที่สุดโต่งมาก ๆ
+ไอเดียหลัก:
+- ไม่ให้ spike ใหญ่ผิดปกติครอบข้อมูลทั้งหมด
+ภาพง่าย ๆ สำหรับเด็ก:
+- เหมือนลดเสียงเด็กคนหนึ่งที่ตะโกนดังมากจนคนอื่นพูดไม่ออก
+เหตุผลที่เลือก:
+- ค่าที่ extreme มาก ๆ อาจบิด summary statistics และ decision boundary
+- วิธีนี้ใช้ทดสอบว่าการจำกัดค่าที่สุดโต่งช่วยให้ features เสถียรขึ้นหรือไม่
+
+5. Smoothing
+มันคืออะไร:
+- ทำให้สัญญาณดูเรียบขึ้นและไม่หยักมาก
+ไอเดียหลัก:
+- ลดการแกว่งเล็ก ๆ เร็ว ๆ แล้วเก็บรูปร่างหลักไว้
+ภาพง่าย ๆ สำหรับเด็ก:
+- เหมือนลากเส้นหยัก ๆ ใหม่ด้วยมือที่นิ่งกว่าเดิม
+เหตุผลที่เลือก:
+- การสั่นถี่มากอาจเป็น nuisance variation ในบางกรณี
+- วิธีนี้ใช้ทดสอบว่าการกด short-scale fluctuation ช่วย classifier หรือไม่
+
+สิ่งที่พบ:
+- pipeline ที่ strong ที่สุดยังคงมาจาก raw-data handling มากกว่าการ preprocess เพิ่ม
+- บางวิธีใกล้เคียง แต่ยังไม่ชนะ best pipeline
+
+ดังนั้นเหตุผลที่ raw data ถูกเก็บใน final strongest pipeline คือ:
+- ให้ผลดีที่สุดใน framework ที่ทดสอบ
+- preprocessing ที่ลองยังไม่ให้ประโยชน์ชัดพอ
+
+16. การพัฒนา feature engineering
+
+features พัฒนาไปหลาย stage
+ตัวที่เด่นขึ้นมาคือ:
+- basic frequency features
+- rich frequency features
+- pairwise rich features
+
+แนวคิดโดยรวม:
+- frequency features สรุปลักษณะ spectral ของแต่ละ channel
+- rich frequency features มีรายละเอียดเชิง spectral มากขึ้น
+- pairwise rich features เพิ่มข้อมูลความสัมพันธ์ระหว่าง channels เช่น correlation-style relation
+
+เหตุผลที่ลอง richer features:
+- simple summaries อาจสูญเสียข้อมูลมากเกินไป
+- channels อาจมีปฏิสัมพันธ์กัน
+- frequency direction ดู promising มาตั้งแต่ stage ก่อนหน้า
+
+เหตุผลที่ pairwise rich กลายเป็นทิศทางสำคัญ:
+- ยังเก็บข้อดีของ frequency representation
+- เพิ่มข้อมูล relation ระหว่าง channels
+- เป็นหนึ่งในทิศทางที่ strong มากก่อน rerun top 4
+
+
+17. โมเดลที่ทดสอบ
+
+มีทั้ง neural และ classical models เช่น:
+- MLP
+- logistic regression
+- SVM
+- Gaussian Naive Bayes
+- KNN
+- decision tree
+- bagging decision tree
+- boosted decision tree
+- random forest
+- voting classifier
+
+เหตุผลที่ต้องลองหลาย model families:
+- dataset เล็ก
+- เมื่อใช้ feature-based input classical models มักทำได้ดีมาก
+- ทำให้ final choice มีหลักฐาน ไม่ใช่การเลือกแบบเดา
+
+เหตุผลที่เลือกแต่ละ model family:
+
+1. MLP
+มันคืออะไร:
+- neural network ขนาดเล็กที่มีชั้นเชื่อมต่อกัน
+ไอเดียหลัก:
+- เรียนรู้กฎจาก feature vector ไปยัง class label
+ภาพง่าย ๆ สำหรับเด็ก:
+- เหมือนมีผู้ช่วยตัวเล็กหลายคนส่งกระดาษต่อกันจนตัดสินใจว่าใช่หรือไม่ใช่
+เหตุผลที่เลือก:
+- เป็น neural-network baseline มาตรฐานสำหรับ tabular feature vectors
+- จับ nonlinear relationship ได้โดยยังคงความเรียบง่ายพอสมควร
+
+2. Logistic regression
+มันคืออะไร:
+- linear classifier แบบง่าย
+ไอเดียหลัก:
+- วาดเส้นแบ่งง่าย ๆ ระหว่าง class 0 กับ class 1
+ภาพง่าย ๆ สำหรับเด็ก:
+- เหมือนขีดเส้นบนพื้นแล้วบอกว่าของเล่นฝั่งนี้เป็นสีแดง ฝั่งนั้นเป็นสีน้ำเงิน
+เหตุผลที่เลือก:
+- เป็น linear baseline ที่แข็งแรงและง่าย
+- ถ้ามันทำงานได้ดี อาจแปลว่าปัญหานี้ separable เชิงเส้นมากกว่าที่คิด
+
+3. SVM
+มันคืออะไร:
+- classifier ที่พยายามแยก class ด้วย margin ที่ชัด
+ไอเดียหลัก:
+- หา boundary ที่แยกสองกลุ่มออกจากกันให้มากที่สุด
+ภาพง่าย ๆ สำหรับเด็ก:
+- เหมือนตั้งรั้วคั่นสองกลุ่มแล้วพยายามเว้นที่ว่างรอบรั้วให้มากที่สุด
+เหตุผลที่เลือก:
+- เป็น classic method ที่มักแข็งแรงกับ small feature-based dataset
+- มักใช้ได้ดีเมื่อข้อมูลน้อยและขอบเขตการแยก class อาจเป็น nonlinear
+
+4. Gaussian Naive Bayes
+มันคืออะไร:
+- classifier แบบ probability ที่ง่ายมาก
+ไอเดียหลัก:
+- เดาว่า sample นี้น่าจะมาจาก class ไหนมากกว่า
+ภาพง่าย ๆ สำหรับเด็ก:
+- เหมือนเดาว่าลูกแก้วมาจากกล่องไหนจากขนาดและสีของมัน
+เหตุผลที่เลือก:
+- เป็น probabilistic baseline ที่เบาและง่าย
+- ใช้ทดสอบว่า distributional assumption แบบง่าย ๆ เพียงพอสำหรับการแยก class หรือไม่
+
+5. KNN
+มันคืออะไร:
+- วิธีที่ดูตัวอย่าง training ที่อยู่ใกล้ที่สุด
+ไอเดียหลัก:
+- sample ที่คล้ายกันควรมี label คล้ายกัน
+ภาพง่าย ๆ สำหรับเด็ก:
+- เหมือนถามเพื่อนที่อยู่ใกล้ตัวที่สุดว่าคิดอย่างไร แล้วเลือกคำตอบที่มีคนตอบมากที่สุด
+เหตุผลที่เลือก:
+- เป็น locality-based method ที่ไม่สร้าง global parametric model
+- ใช้ทดสอบว่า sample ที่อยู่ใกล้กันใน feature space จับกลุ่มตาม class ได้เองหรือไม่
+
+6. Decision tree
+มันคืออะไร:
+- โมเดลที่ใช้คำถาม yes/no ต่อกันเป็นลำดับ
+ไอเดียหลัก:
+- ค่อย ๆ แยกข้อมูลทีละขั้นจนได้ class สุดท้าย
+ภาพง่าย ๆ สำหรับเด็ก:
+- เหมือนเล่นเกมทายของด้วยคำถาม เช่น ใหญ่ไหม กลมไหม สีแดงไหม
+เหตุผลที่เลือก:
+- เป็น nonlinear baseline ที่ตีความง่าย
+- ใช้ทดสอบว่ากฎเชิงลำดับแบบง่ายเพียงพอสำหรับแยก class หรือไม่
+
+7. Bagging decision tree
+มันคืออะไร:
+- decision trees หลายต้นที่เอาคำตอบมารวมกัน
+ไอเดียหลัก:
+- ลดความไม่เสถียรของ tree เดี่ยวด้วยการใช้หลายต้นร่วมกัน
+ภาพง่าย ๆ สำหรับเด็ก:
+- เหมือนถามกรรมการหลายคน แทนที่จะถามคนเดียว
+เหตุผลที่เลือก:
+- tree เดี่ยวอาจไม่เสถียรเมื่อข้อมูลน้อย
+- bagging ใช้ทดสอบว่าการเฉลี่ยหลาย tree ช่วยเรื่อง stability และ generalization หรือไม่
+
+8. Boosted decision tree
+มันคืออะไร:
+- ต้นไม้หลายต้นที่ฝึกต่อกัน โดยต้นหลังสนใจข้อผิดพลาดของต้นก่อน
+ไอเดียหลัก:
+- ปรับปรุงทีละรอบโดยสนใจตัวอย่างที่ยากมากขึ้น
+ภาพง่าย ๆ สำหรับเด็ก:
+- เหมือนครูให้แบบฝึกเพิ่มในข้อที่นักเรียนเคยตอบผิด
+เหตุผลที่เลือก:
+- boosting เป็น ensemble method ที่แข็งแรงและเน้นแก้ error ของรอบก่อนหน้า
+- มักให้ผลดีใน feature-based classification problems
+
+9. Random forest
+มันคืออะไร:
+- กลุ่มใหญ่ของ decision trees ที่สุ่มต่างกันเล็กน้อย
+ไอเดียหลัก:
+- ใช้หลายต้นที่ต่างกันเล็กน้อยแล้วรวมคำตอบเข้าด้วยกัน
+ภาพง่าย ๆ สำหรับเด็ก:
+- เหมือนถามคนหลายคน แต่แต่ละคนดู clue card คนละส่วน
+เหตุผลที่เลือก:
+- เป็น standard robust tree ensemble baseline
+- ใช้ทดสอบว่าความหลากหลายของ randomized trees ให้ผลดีกว่า tree เดี่ยวหรือไม่
+
+10. Voting classifier
+มันคืออะไร:
+- โมเดลที่รวมคำทำนายจากโมเดลหลายชนิด
+ไอเดียหลัก:
+- ให้หลายโมเดลช่วยกันโหวต class สุดท้าย
+ภาพง่าย ๆ สำหรับเด็ก:
+- เหมือนถามหมอ ครู และโค้ช แล้วเลือกคำตอบที่ส่วนใหญ่เห็นตรงกัน
+เหตุผลที่เลือก:
+- โมเดลต่างชนิดอาจจับ pattern ที่มีประโยชน์ต่างกัน
+- voting ใช้ทดสอบว่าการรวมความเห็นของหลายโมเดลให้ final decision ที่ดีขึ้นหรือไม่
+
+ในเชิงวิชาการ สิ่งนี้สำคัญมาก
+เพราะ thesis ที่ดีไม่ควรจบที่โมเดลเดียวโดยไม่มี comparison
+
+18. ทำไม boosted tree เคยเป็นตัวเลือก final ที่ดีมาก
+
+ก่อน rerun แบบ top 4 ผลที่ strongest คือ:
+- pairwise_rich_top6_drop1_boosted_tree
+- f1 = 0.9310
+- acc = 0.9091
+
+เหตุผลที่ boosted tree ดู attractive:
+- ทำงานได้ดีมากบน engineered features
+- ชนะ strongest top-6 MLP เล็กน้อยใน F1
+- tree ensembles มักแข็งแรงบน feature tables ขนาดกลาง
+
+ดังนั้นใน stage นั้น boosted tree เป็น final candidate ที่สมเหตุสมผลมาก
+
+
+19. ทำไม voting กลายเป็นตัวเด่นในภายหลัง
+
+หลังจาก rerun experiment families เดิมด้วย top 4 channels ผล strongest ใหม่กลายเป็น:
+- pairwise_rich_top4_drop1_voting
+- f1 = 0.9392
+- acc = 0.9091
+
+ส่วน boosted-tree ที่ดีที่สุดใน top-4 rerun คือ:
+- pairwise_rich_top4_drop1_boosted_tree
+- f1 = 0.9330
+- acc = 0.9091
+
+เหตุผลที่ voting model กลายเป็นตัวเด่น:
+- ใน rerun top 4 มันได้ F1 สูงสุดที่สังเกตได้
+- มัน improve จาก top-6 version เดิมชัดเจน
+- กลายเป็น strongest observed final-model result ใน current saved experiments
+
+คำเตือนที่ควรเขียนไว้:
+- ไม่ได้พิสูจน์ว่า voting classifier ดีที่สุดเสมอ
+- สิ่งที่พิสูจน์ได้คือ ในโปรเจกต์นี้และ experiment set ปัจจุบัน top-4 voting เป็น strongest observed final-model result
+
+
+20. Validation-based threshold tuning
+
+บาง experiments ใช้ validation-based threshold tuning
+ความหมายคือ:
+- โมเดลให้ score หรือ probability
+- ต้องมี threshold เพื่อแปลง score ให้เป็น class 0/1
+- แทนที่จะ fix ที่ 0.5 เสมอ เราเลือก threshold จาก validation performance
+
+มันคืออะไร:
+- การเลือกเส้นตัด class จากผลบน validation set
+ไอเดียหลัก:
+- ไม่สมมติว่า 0.5 คือเส้นแบ่ง yes/no ที่ดีที่สุดเสมอ
+ภาพง่าย ๆ สำหรับเด็ก:
+- เหมือนเลือกขีดความสูงบนกำแพงว่าตั้งตรงไหนถึงจะยุติธรรมสำหรับขึ้นเครื่องเล่น
+เหตุผลที่เลือกวิธีนี้:
+- score ของโมเดลไม่ได้ดีที่สุดเสมอเมื่อใช้ cutoff 0.5
+- วิธีนี้ใช้ทดสอบว่าการเลือก threshold จาก validation F1 ช่วย balance precision-recall ได้ดีขึ้นหรือไม่
+
+เหตุผลที่ถือว่า reasonable:
+- threshold ถูกเลือกจาก validation ไม่ใช่ test
+- ทำให้ test evaluation สะอาดกว่าเลือกจาก test โดยตรง
+
+นี่เป็นส่วนหนึ่งของหลาย strong pipelines และควรอธิบายใน thesis ว่าเป็น practical model-selection step
+
+21. ทำไมใช้ F1-score เป็น metric หลัก
+
+นี่เป็น classification task ไม่ใช่ regression
+ดังนั้น MAE หรือ MSE ไม่ใช่ main metric ที่เหมาะสมที่สุด
+
+เหตุผลที่เน้น F1-score:
+- class ไม่ balance สมบูรณ์
+- precision และ recall สำคัญทั้งคู่
+- false positive และ false negative ต่างก็มีผลต่อ quality ของ detector
+
+accuracy ยังถูกเก็บไว้เหมือนเดิม
+แต่ F1 มัก informative กว่าสำหรับใช้ ranking experiments
+
+ดังนั้น thesis สามารถ justify ได้ว่า:
+- ใช้ F1 เป็น main comparison metric
+- ใช้ accuracy เป็น supporting metric
+
+
+22. สิ่งที่เราเรียนรู้จากแต่ละ stage
+
+A. Augmentation stage
+สิ่งที่ลอง:
+- single augmentations หลายแบบ
+เหตุผล:
+- labeled data น้อย
+สิ่งที่เรียนรู้:
+- ไม่มี augmentation วิธีไหนชนะ baseline ได้ชัด
+
+B. Feature-method stage
+สิ่งที่ลอง:
+- time / frequency / hybrid features
+เหตุผล:
+- representation ของข้อมูลน่าจะสำคัญ
+สิ่งที่เรียนรู้:
+- frequency-based handling เป็นทิศทางที่แข็งแรงกว่า
+
+C. Diagnostic stage
+สิ่งที่ลอง:
+- outlier analysis
+- channel ranking
+- split checks
+เหตุผล:
+- small data ต้องตรวจสอบอย่างระวัง
+สิ่งที่เรียนรู้:
+- มีไฟล์หนึ่งที่ดูเป็น possible outlier
+- channels มีประโยชน์ไม่เท่ากัน
+- channel ranking ช่วยให้ top-N tests มีหลักฐานรองรับ
+
+D. Combined-feature stage
+สิ่งที่ลอง:
+- การรวม feature family, channel subset, threshold strategy, outlier handling
+เหตุผล:
+- เพื่อหาทิศทางที่ดีขึ้นจาก baseline
+สิ่งที่เรียนรู้:
+- gains หลักมาจาก data handling และ feature engineering มากกว่า augmentation
+
+E. Preprocessing stage
+สิ่งที่ลอง:
+- detrending / filtering / smoothing variants
+เหตุผล:
+- อยากรู้ว่าการทำสัญญาณให้สะอาดขึ้นช่วยไหม
+สิ่งที่เรียนรู้:
+- raw-data handling ยัง strong กว่าใน framework ที่ลอง
+
+F. Final-model stage
+สิ่งที่ลอง:
+- richer features และหลาย model families
+เหตุผล:
+- เพื่อหา model choice ที่ดีที่สุดบน feature representation ที่ดีที่สุด
+สิ่งที่เรียนรู้:
+- boosted tree เคยเป็นตัวที่ strong มาก
+- แต่ rerun top 4 ทำให้ voting เป็น strongest observed final result
+
+G. Channel-count ablation
+สิ่งที่ลอง:
+- top 2 / 4 / 6 / 8 / 10 / 12
+เหตุผล:
+- เพื่อตอบคำถามว่า “ทำไมต้องเลือกจำนวน channel เท่านี้”
+สิ่งที่เรียนรู้:
+- top 4 ให้ผลดีที่สุดใน controlled ablation
+- จำนวน channel มากขึ้นไม่ได้แปลว่าผลดีกว่าเสมอ
+
+
+23. การตีความ final ที่ปลอดภัยและป้องกันได้
+
+การตีความ final ที่ป้องกันได้ดีที่สุดไม่ใช่การบอกว่า “โมเดลนี้ดีที่สุดตลอดไป”
+คำที่ควรใช้คือ:
+
+- current experiments แสดงให้เห็นว่า feature-based pipeline ที่มี selected channels, outlier-aware handling, frequency-related feature engineering และ classical ensemble classifiers สามารถทำงานได้ดีบน dataset นี้
+- ภายใต้ controlled channel-count ablation, top 4 channels ให้ strongest observed result
+- ใน latest saved final-model reruns ที่ใช้ top 4 channels, voting classifier ให้ strongest observed test F1
+
+นี่เป็น conclusion ที่แข็งแรงเพราะผูกกับ observed results จริง
+และก็ปลอดภัยเพราะไม่ได้อ้างเกินสิ่งที่ experiment support
+
+
+24. คำอธิบาย pipeline ปัจจุบันแบบสั้น
+
+ถ้าต้องสรุป pipeline ปัจจุบันแบบ evidence-based:
+- เริ่มจาก raw files
+- เอา possible outlier ที่ทดสอบแล้วออกใน variant ที่ใช้ outlier removal
+- keep top 4 ranked channels: 3, 8, 7, 10
+- extract rich frequency และ pairwise channel features
+- apply z-score normalization ภายในแต่ละ fold
+- ใช้ 4-fold cross-validation
+- ใช้ validation-based threshold tuning ใน model setups ที่รองรับ
+- เปรียบเทียบหลาย model families แบบยุติธรรม
+- strongest observed final-model result ตอนนี้มาจาก top-4 voting classifier
+
+one-line version:
+- raw data -> top 4 channels -> rich/pairwise features -> z-score -> 4-fold CV -> model comparison -> strongest observed final result from voting classifier
+
+
+25. สิ่งที่ควร claim ใน thesis
+
+คำกล่าวที่ปลอดภัย:
+- dataset นี้มี label จำกัดและขนาดเล็ก
+- evaluation design ที่ระวังมีความสำคัญมาก
+- feature engineering และ channel selection มีผลมากกว่า augmentation ใน experiments ชุดนี้
+- top 4 channels ให้ strongest observed result ใน controlled ablation
+- top-4 voting pipeline ให้ strongest observed final-model result ใน latest saved reruns
+
+คำกล่าวที่ควรหลีกเลี่ยง:
+- โมเดลนี้จะ generalize กับ field data ทุกกรณีแน่นอน
+- 4 channels นี้ดีที่สุดในทุก seismic task
+- preprocessing หรือ augmentation ไม่มีประโยชน์ในทุกงาน
+- voting หรือ boosted tree ดีกว่า neural network เสมอ
+
+
+26. ทำไมงานนี้เพียงพอสำหรับ bachelor thesis
+
+งานนี้แข็งแรงพอสำหรับ bachelor thesis เพราะมี:
+- problem definition ชัด
+- dataset limitation ที่ชัด
+- หลาย experiment stages แบบควบคุม
+- ทั้ง positive และ negative findings
+- model selection แบบมีหลักฐานรองรับ
+- reasoning ของ data handling choices
+- final pipeline ที่อธิบายและทำซ้ำได้
+
+สิ่งสำคัญคือ bachelor thesis ที่ดีไม่ได้วัดแค่คะแนนสูงสุด
+แต่วัดที่กระบวนการเชิงวิทยาศาสตร์ด้วย:
+- baseline
+- controlled changes
+- observation
+- interpretation
+- justified final choice
+
+
+27. Current final takeaway
+
+โปรเจกต์นี้เริ่มจาก baseline ง่าย ๆ แล้วค่อยพัฒนาโดยใช้ controlled testing
+สิ่งที่เรียนรู้หลักคือ:
+- augmentation ไม่ใช่ทิศทางปรับปรุงหลักใน dataset นี้
+- feature engineering สำคัญมาก
+- channel selection สำคัญมาก
+- possible outlier 1 ไฟล์สามารถกระทบ small-data training ได้ชัด
+- raw data ให้ผลดีกว่า preprocessing variants ที่ลอง
+- top 4 channels แข็งแรงกว่า top 6 ใน controlled ablation
+- strongest observed final-model result ใน latest saved reruns มาจาก top-4 voting classifier
+
+Current strongest observed final-model result:
+- pairwise_rich_top4_drop1_voting
+- F1 ประมาณ 0.9392
+- accuracy ประมาณ 0.9091
+
+การตีความ final ที่ปลอดภัยที่สุดคือ:
+- นี่คือ strongest observed method among the tested pipelines ภายใต้ dataset และ evaluation design ปัจจุบัน
+- ผลนี้รองรับ conclusion ที่แข็งแรงสำหรับ bachelor thesis ได้ แต่การเขียนยังควรใช้ wording ที่ระมัดระวังและอิงหลักฐาน

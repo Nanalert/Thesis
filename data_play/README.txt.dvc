@@ -1,0 +1,5 @@
+outs:
+- md5: 18cbc55bfb915c4aab4910f718baa3dc
+  size: 15180
+  hash: md5
+  path: README.txt

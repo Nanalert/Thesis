@@ -1,0 +1,17 @@
+All-In Pipeline Report
+
+What was tested
+- Peak-centered input
+- ADDC-style denoising
+- Channel reconstruction: other 8 channels predict top-4 channels
+- Classifier input: denoised other 8 plus reconstructed top-4
+- Contrastive encoder pretraining
+- Polarity-flip augmentation during classifier training
+- Inception-style classifier head
+- Strict setup: no validation/test files used before evaluation
+
+Result
+- all_in: F1 0.8607 +/- 0.0669, accuracy 0.8159, balanced accuracy 0.7857, recall 0.8964, specificity 0.6750, ROC-AUC 0.9330, runs 40
+
+Simple conclusion
+- This is cross-validation, not final unseen-test performance.

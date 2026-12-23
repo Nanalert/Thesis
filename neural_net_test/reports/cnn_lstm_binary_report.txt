@@ -1,0 +1,18 @@
+CNN-LSTM Binary Classification Report
+
+Fixed setup
+- Neural network only.
+- CNN-LSTM architecture.
+- Same 4-fold CV and repeated seed rule.
+- Validation-based threshold tuning saved.
+
+Ranking by mean tuned test F1
+- cnn_lstm_top4_peak_channel_dropout: F1 0.7778 +/- 0.0000, accuracy 0.6364, ROC-AUC 0.4821, runs 40
+- cnn_lstm_top4_peak: F1 0.7778 +/- 0.0000, accuracy 0.6364, ROC-AUC 0.4500, runs 40
+- cnn_lstm_top4_full: F1 0.7778 +/- 0.0000, accuracy 0.6364, ROC-AUC 0.4330, runs 40
+- cnn_lstm_all12_peak: F1 0.7778 +/- 0.0000, accuracy 0.6364, ROC-AUC 0.5598, runs 40
+- cnn_lstm_all12_full: F1 0.7778 +/- 0.0000, accuracy 0.6364, ROC-AUC 0.4683, runs 40
+
+Simple conclusion
+- Best CNN-LSTM setup: cnn_lstm_top4_peak_channel_dropout.
+- Compare this with peak-centered MLP and advanced Inception results before choosing final model.

@@ -1,0 +1,8 @@
+# Python 3.10. Install a matching PyTorch build for your CPU or GPU first.
+torch==2.3.0
+numpy==1.26.4
+scipy==1.11.3
+scikit-learn==1.6.1
+mlflow==3.18.2
+PyYAML>=6,<7
+matplotlib>=3.8,<4

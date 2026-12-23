@@ -1,0 +1,29 @@
+Data Handling Binary NN Report
+
+Fixed setup
+- Neural network only: feature-based MLP.
+- 4-fold CV for normal data-handling tests.
+- Same repeated seed rule.
+- Validation-based threshold tuning saved.
+- Leave-folder-out is separate because it tests generalization to a different experiment date.
+
+Ranking by mean tuned test F1
+- peak_centered_window: F1 0.8418 +/- 0.0679, accuracy 0.7727, ROC-AUC 0.8563, runs 40, vs baseline +0.0464
+- all12_channels: F1 0.8095 +/- 0.0422, accuracy 0.7045, ROC-AUC 0.6321, runs 40, vs baseline +0.0140
+- class_balanced_sampler_top4: F1 0.7993 +/- 0.0336, accuracy 0.6886, ROC-AUC 0.6607, runs 40, vs baseline +0.0039
+- drop_labeled_outlier_top4: F1 0.7984 +/- 0.0368, accuracy 0.6807, ROC-AUC 0.6868, runs 40, vs baseline +0.0030
+- baseline_top4: F1 0.7954 +/- 0.0299, accuracy 0.6773, ROC-AUC 0.6714, runs 40, vs baseline +0.0000
+- class_weighted_loss_top4: F1 0.7894 +/- 0.0334, accuracy 0.6727, ROC-AUC 0.6554, runs 40, vs baseline -0.0061
+- sensor2_only: F1 0.7846 +/- 0.0282, accuracy 0.6659, ROC-AUC 0.6250, runs 40, vs baseline -0.0108
+- top6_channels: F1 0.7826 +/- 0.0447, accuracy 0.6614, ROC-AUC 0.6571, runs 40, vs baseline -0.0128
+- sensor1_only: F1 0.7661 +/- 0.0498, accuracy 0.6386, ROC-AUC 0.6473, runs 40, vs baseline -0.0293
+- sensor3_only: F1 0.7581 +/- 0.0588, accuracy 0.6318, ROC-AUC 0.5732, runs 40, vs baseline -0.0374
+- per_file_zscore_top4: F1 0.7577 +/- 0.0584, accuracy 0.6159, ROC-AUC 0.4964, runs 40, vs baseline -0.0377
+- per_file_maxabs_top4: F1 0.7564 +/- 0.0388, accuracy 0.6205, ROC-AUC 0.5848, runs 40, vs baseline -0.0391
+- early_window_rows_0_1000: F1 0.7164 +/- 0.0808, accuracy 0.6000, ROC-AUC 0.6152, runs 40, vs baseline -0.0791
+- leave_folder_out_top4: F1 0.7100 +/- 0.1196, accuracy 0.5745, ROC-AUC 0.5202, runs 30, vs baseline -0.0854
+
+Simple conclusion
+- Best data handling method: peak_centered_window.
+- Treat very small improvements carefully because this dataset has only 44 labeled files.
+- A method is useful only if it improves F1 and keeps the result stable.
