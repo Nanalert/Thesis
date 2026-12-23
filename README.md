@@ -8,7 +8,7 @@ Scores are pooled across the 44 held-out recordings per seed, then averaged acro
 
 | Split | F1 | Accuracy | Balanced accuracy |
 |---|---:|---:|---:|
-| 4-fold, recording dates can overlap | 0.937 | 91.7% | 91.0% |
+| 4-fold | 0.937 | 91.7% | 91.0% |
 
 Recording date is not used to assign files to folds, so the test measures performance on held-out files, not necessarily unseen recording dates. See [saved aggregate scores](neural_net_test/published_results/) and the [workflow notes](neural_net_test/README.txt). These scores evaluate validation-selected settings, not a single universal model.
 
