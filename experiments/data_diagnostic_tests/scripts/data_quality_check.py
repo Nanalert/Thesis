@@ -8,7 +8,6 @@ from pathlib import Path
 
 import numpy as np
 
-# Archived script; requires the original fold files and optional checkpoints.
 if not __package__:
     import sys
     sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
@@ -19,7 +18,7 @@ from experiments.data_diagnostic_tests.scripts.shared import load_csv12
 # CONFIG
 # =========================
 DATA_ROOT = (Path(__file__).resolve().parents[3] / "dataset/Data Sets")
-OUTPUT_DIR = (Path(__file__).resolve().parents[3] / "handling_2/data_quality_check")
+OUTPUT_DIR = Path(__file__).resolve().parents[1] / "data_quality_check_new"
 # =========================
 
 

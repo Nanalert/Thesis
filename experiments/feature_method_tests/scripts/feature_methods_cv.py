@@ -17,7 +17,6 @@ import torch
 from torch import nn
 from torch.utils.data import DataLoader
 
-# Archived script; requires the original fold files and optional checkpoints.
 if not __package__:
     import sys
     sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
@@ -37,7 +36,7 @@ from experiments.feature_method_tests.scripts.shared import (
 # CONFIG (edit this section)
 # =========================
 CV_SPLIT_DIR = (Path(__file__).resolve().parents[3] / "split/cv")
-OUTPUT_ROOT_DIR = (Path(__file__).resolve().parents[3] / "handling_1")
+OUTPUT_ROOT_DIR = Path(__file__).resolve().parents[1] / "new_runs"
 
 SEED = 42
 EPOCHS = 200

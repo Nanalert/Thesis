@@ -55,6 +55,12 @@ These files show how the study developed. They are separate from the final four-
 
 To run the data analysis notebooks, prepare the dataset as shown above, run `python scripts/build_metadata.py`, and install `jupyterlab seaborn`. The archived experiment scripts are available for inspection; their original split copies and checkpoints are not included. Running the final workflow does not launch them.
 
+## Ethics and scope
+
+This project was carried out for a bachelor's thesis to study how neural networks classify seismic recordings from controlled experiments with a landmine simulator. The project analyzes existing recordings; it does not involve building, handling, or detonating explosives.
+
+The four-fold results describe performance on this dataset only. The model is not validated for field use and must not be used to decide whether an area is safe or to replace professional mine-clearance procedures.
+
 ## Dataset credit
 
 **LLC SafeLine (2025).** *Detection of a LandMine in Chernozem Based of the Seismic Echo Signal of the Rayleigh Wave in the Transitional Frequency Range* (Version 1.0) [Dataset]. Zenodo. [doi:10.5281/zenodo.17484555](https://doi.org/10.5281/zenodo.17484555).

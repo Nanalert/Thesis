@@ -16,13 +16,13 @@ from torch.utils.data import DataLoader
 # Allow both direct execution and python -m from the project root.
 if not __package__:
     import sys
-    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+    sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 
-PROJECT = Path(__file__).resolve().parents[2]
+PROJECT = Path(__file__).resolve().parents[3]
 
 from neural_net_test.scripts.common_nn import CHANNEL_NAMES
-from data_diagnostic_tests.scripts.plot_helpers import save_f1_plot, save_history_csv, save_loss_plot
-from data_diagnostic_tests.scripts.shared import (
+from experiments.data_diagnostic_tests.scripts.plot_helpers import save_f1_plot, save_history_csv, save_loss_plot
+from experiments.data_diagnostic_tests.scripts.shared import (
     NumpyDataset,
     apply_scaler,
     choose_device,
@@ -36,7 +36,7 @@ from data_diagnostic_tests.scripts.shared import (
 # CONFIG
 # =========================
 CV_SPLIT_DIR = PROJECT / "split/cv"
-OUTPUT_DIR = PROJECT / "data_diagnostic_tests/channel_analysis_v2"
+OUTPUT_DIR = Path(__file__).resolve().parents[1] / "channel_analysis_v2"
 
 SEED = 42
 EPOCHS = 150

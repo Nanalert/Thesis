@@ -17,7 +17,6 @@ import torch
 from torch import nn
 from torch.utils.data import DataLoader
 
-# Archived script; requires the original fold files and optional checkpoints.
 if not __package__:
     import sys
     sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
@@ -38,8 +37,8 @@ from experiments.augmentation_tests.scripts.shared import (
 # CONFIG (edit this section)
 # =========================
 CV_SPLIT_DIR = (Path(__file__).resolve().parents[3] / "split/cv")
-PRETRAIN_CV_RUN_DIR = (Path(__file__).resolve().parents[3] / "old_test/training_runs/pretrain_4folds/20260316_193717_ae_pretrain_basic")
-TEST_ROOT_DIR = (Path(__file__).resolve().parents[3] / "test")
+PRETRAIN_CV_RUN_DIR = (Path(__file__).resolve().parents[3] / "archive/legacy_runs/training_runs/pretrain_4folds/20260316_193717_ae_pretrain_basic")
+TEST_ROOT_DIR = Path(__file__).resolve().parents[1] / "new_runs"
 
 SEED = 42
 EPOCHS = 200

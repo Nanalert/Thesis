@@ -23,3 +23,8 @@ mlflow.db*
 *.pt
 *.pth
 *.ckpt
+/archive/
+/thesis_materials/
+/experiments/*/new_runs/
+/experiments/data_diagnostic_tests/*_new/
+/experiments/data_diagnostic_tests/channel_analysis_v2/
